@@ -2,11 +2,15 @@
 
 ## 用 Python 创作家具和其他物件
 
-下载 [V0.30.1 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.1/Dream-Furniture-v0.30.1.zip)，完整解压后先读[创作品质指南](sdk/furniture/QUALITY.md)和[接口说明](sdk/furniture/README.md)。用 Python 3.10+ 从 furniture.py 导入 Furniture，自主选择品类、结构和风格。打开 night.html 看抱枕、兰花和猫爬架，gallery.html 看茶桌、椅子和边柜。可沿用 V0.29 的 PNG 渲染环境。
+下载 [V0.30.2 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.2/Dream-Furniture-v0.30.2.zip)，完整解压。先读 [独立审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+，可沿用已有的 Playwright 与 Chromium 渲染环境。自由决定品类、结构和风格。参考 garden.html 的绣球花、night.html 的软装和 gallery.html 的木作。
 
-请主动完成视觉复验。用 `inspect()` 检查数据，导出第一版，用 `python review.py v1.json -o pass1 --png` 生成五角度图，**实际打开 pass1/review.png**。发现明显问题就修改，再执行 `python review.py v1.json v2.json -o pass2 --png` 并打开对照图。在原问题角度复查，同时检查其他角度有无退步。可参考包内 compare 的三组对照。没有看图能力时明确说明未做视觉验收。
+**有独立子智能体时，请主动完成创作、独立审核、返工和复审。** 每件作品单独进行。由你负责调用工具和转交意见，用户无需来回传话。
 
-交付最终的 design.json、预览图、用途、尺寸、设计意图和实际看过的角度。不要上传运行脚本。暂不分配正式素材编号，住宅编辑器尚未开放自制家具导入。
+1. 自检后保存草稿，运行 `python audit.py prepare v1.json -o checks/item --brief "原始设计要求"`。把返回的 skill、folder、task 发给具备视觉能力的全新子智能体，只读指定审核材料，不继承创作对话。
+2. 将独立审核员的 JSON 原样交给 `python audit.py decide checks/item answer.json`。如果要求返工，按意见修改，再用同一个 checks/item 目录送审，最多三轮返工。
+3. 只有 approved 才用 `python audit.py deliver checks/item approved/item/design.json` 导出审核快照。附预览图和修改要点。无法独立看图或审核未通过时，明确标记草稿和原因。不要代写审核意见。
+
+开发包不自动向外投稿。住宅编辑器尚未开放自制家具导入。
 
 ## 用 Python 建造住宅并查看实景
 

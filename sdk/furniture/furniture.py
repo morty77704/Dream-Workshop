@@ -1,4 +1,4 @@
-"""Dream Workshop 0.30.1 | data-only furniture and object design."""
+"""Dream Workshop 0.30.2 | data-only furniture and object design."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 import re
 
-__version__ = "0.30.1"
+__version__ = "0.30.2"
 ROOT = Path(__file__).resolve().parent
 ZERO = (0, 0, 0)
 FINISHES = ("wood", "cloth", "metal", "ceramic", "stone", "matte")
@@ -385,6 +385,96 @@ class Furniture:
 
     def petal(self, material, points, width, thickness=0.001, **opts):
         return self._blade(material, points, width, thickness, True, **opts)
+
+    def flower_cluster(
+        self,
+        material,
+        center,
+        radius,
+        *,
+        stem,
+        core,
+        count=19,
+        petals=4,
+        direction=(0, 1, 0),
+        spread=72,
+        flower_size=None,
+        name="花序",
+    ):
+        """Build a domed spray with outward-facing florets and radial pedicels."""
+        _require(
+            _vector(center)
+            and _vector(direction)
+            and _num(radius)
+            and radius > 0
+            and _num(spread, 100)
+            and spread >= 5
+            and type(count) is int
+            and 1 <= count <= 90
+            and type(petals) is int
+            and 3 <= petals <= 8
+            and _name(name),
+            "花序位置、方向、半径、角度或数量无效",
+        )
+        keys = [material] if isinstance(material, str) else material
+        _require(
+            isinstance(keys, (list, tuple))
+            and keys
+            and all(_name(k) and k in self.data["materials"] for k in [*keys, stem, core]),
+            "请先定义花瓣、花梗和花心材质",
+        )
+        _require(
+            len(self.data["parts"]) + count * (petals + 2) <= 600,
+            "花序部件过多，请减少小花或花瓣数量",
+        )
+        normal = surfaces.unit(direction)
+        x = surfaces.unit(surfaces.cross(normal, (0, 0, 1) if abs(normal[2]) < 0.9 else (1, 0, 0)))
+        z = surfaces.cross(normal, x)
+        cap = 1 - math.cos(math.radians(spread))
+        size = (
+            flower_size if flower_size is not None else radius * math.sqrt(2 * cap / count) * 2.14
+        )
+        _require(_num(size) and size > 0, "单朵直径应为正数")
+
+        def along(p, v, d):
+            return tuple(a + b * d for a, b in zip(p, v))
+
+        for i in range(count):
+            a = i * math.pi * (3 - math.sqrt(5))
+            h = 1 - cap * i / max(count - 1, 1)
+            v = tuple(
+                h * n + math.sqrt(1 - h * h) * (u * math.cos(a) + w * math.sin(a))
+                for n, u, w in zip(normal, x, z)
+            )
+            side = surfaces.unit(
+                surfaces.cross(v, x if abs(sum(a * b for a, b in zip(v, x))) < 0.92 else z)
+            )
+            up = surfaces.cross(v, side)
+            p = along(center, v, radius * (1 + 0.024 * math.sin(i * 4)))
+            length = size * (0.48 + 0.038 * math.cos(3 * i))
+            label = f"{name}{i+1}"
+            self.rod(stem, center, p, size * 0.034, tip=size * 0.022, name=label + "梗")
+            self.ellipsoid(core, [size * 0.185] * 3, along(p, v, size * 0.043), name=label + "心")
+            for j in range(petals):
+                b = a + j * math.tau / petals
+                d = tuple(math.cos(b) * u + math.sin(b) * w for u, w in zip(side, up))
+                axis = surfaces.cross(v, d)
+                path = [
+                    along(along(p, d, length * q), v, length * rise)
+                    for q, rise in [(0, 0), (0.54, 0.33), (0.78, 0.25), (1, 0.16)]
+                ]
+                self.petal(
+                    keys[i % len(keys)],
+                    path,
+                    length * min(1.15, 4.36 / petals),
+                    size * 0.028,
+                    axis=axis,
+                    steps=10,
+                    cup=length * 0.16,
+                    twist=7 * math.sin(i + j),
+                    name=label + "瓣",
+                )
+        return self
 
     def add(self, other, offset=ZERO, prefix=""):
         """Reuse another object, importing its materials and palettes by name."""

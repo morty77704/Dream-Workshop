@@ -1,0 +1,4 @@
+interface:
+  display_name: "筑梦工坊独立美术审核员"
+  short_description: "在独立上下文中逐面审查家具结构和视觉品质，给出可复验的返工意见"
+  default_prompt: "请用 $dream-art-review 独立审查指定作品目录，按约定返回 JSON。"

@@ -199,7 +199,14 @@ window.takeShot=([idx,a,e,pal,w,h,shared=0])=>{
  return png
 }
 
-if(document.getElementById("review"))return
+if(document.getElementById("review")){
+ // Ignore gallery centring, ground correction and the shadow planes.
+ window.reviewMeshes=()=>models.at(-1).contents.children.map(part=>{
+   const mesh=part.children[0]
+   return {geometry:mesh.geometry,matrixWorld:part.matrix.clone().multiply(mesh.matrix)}
+ })
+ return
+}
 function button(container,text,click,active){
  const b=document.createElement('button')
  b.type='button';b.textContent=text

@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.30.1"
+    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.30.2"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -20,6 +20,13 @@ with TemporaryDirectory() as td:
     for name in (
         "README.md",
         "QUALITY.md",
+        "AUDIT.md",
+        "audit.py",
+        "contact.js",
+        "garden.py",
+        "test_audit.py",
+        "skills/dream-art-review/SKILL.md",
+        "skills/dream-art-review/agents/openai.yaml",
         "surfaces.py",
         "night.py",
         "review.py",
@@ -33,9 +40,11 @@ with TemporaryDirectory() as td:
         "three.min.js",
         "THREE-LICENSE.txt",
     ):
+        (work / name).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src / name, work / name)
     jobs = [
-        ["test_furniture.py"],
+        ["-m", "unittest", "test_furniture", "test_audit"],
+        ["garden.py", "--render", "-o", "."],
         ["examples.py", "--render", "-o", "."],
         ["night.py", "--render", "-o", "."],
     ]
@@ -51,7 +60,7 @@ with TemporaryDirectory() as td:
             check=True,
             env={**os.environ, "DREAM_TEST_WEBGL": "1"},
         )
-    assert len(list((work / "renders").glob("*.png"))) == 12
+    assert len(list((work / "renders").glob("*.png"))) == 14
     assert len(list((work / "compare").glob("*/review.png"))) == 3
     shutil.copytree(work, out)
 with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:

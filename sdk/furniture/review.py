@@ -6,7 +6,16 @@ from pathlib import Path
 from furniture import Furniture, _html, _name, _require, _save
 
 
-def review(objects, output="review", *, labels=None, palette="原色", png=False, overwrite=False):
+def review(
+    objects,
+    output="review",
+    *,
+    labels=None,
+    palette="原色",
+    png=False,
+    overwrite=False,
+    contacts=None,
+):
     """Write an offline review page and optionally a single PNG contact sheet."""
     items = [obj if isinstance(obj, Furniture) else Furniture.load(obj) for obj in objects]
     _require(1 <= len(items) <= 3, "请按先后顺序提供 1–3 版作品")
@@ -28,6 +37,10 @@ def review(objects, output="review", *, labels=None, palette="原色", png=False
     )
     page_path = Path(output) / "review.html"
     png_path = Path(output) / "review.png"
+    _require(
+        contacts is None or (isinstance(contacts, dict) and png and len(items) == 1),
+        "结构检查需要单件 PNG",
+    )
     if png and not overwrite and png_path.exists():
         raise FileExistsError(png_path)
     files = [_save(page_path, html.encode(), overwrite)]
@@ -41,11 +54,17 @@ def review(objects, output="review", *, labels=None, palette="原色", png=False
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
             page = browser.new_page(
-                viewport={"width": 1650, "height": 840}, offline=True, service_workers="block"
+                viewport={"width": 1650, "height": 840},
+                device_scale_factor=1.6 if contacts is not None else 1,
+                offline=True,
+                service_workers="block",
             )
             page.set_content(html)
             page.wait_for_function("window.reviewReady !== undefined", timeout=120000)
             _require(page.evaluate("window.reviewReady"), "对照图生成失败，请检查 WebGL 2")
+            if contacts is not None:
+                js = Path(__file__).with_name("contact.js").read_text("utf8")
+                contacts.update(page.evaluate(js, 0.0015))
             files.append(_save(png_path, page.locator("main").screenshot(), overwrite))
             browser.close()
     return files

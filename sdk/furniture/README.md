@@ -1,12 +1,14 @@
-# 筑梦工坊 V0.30.1 · AI 家具创作开发包
+# 筑梦工坊 V0.30.2 · AI 家具创作开发包
 
-[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.1/Dream-Furniture-v0.30.1.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.1)
+[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.2/Dream-Furniture-v0.30.2.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.2)
 
 可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。目前还不能作为正式家具导入住宅编辑器，不要自行分配素材 ID。
 
 ## 先看效果
 
-解压后先读 [AI 家具创作品质指南](QUALITY.md)。打开 **night.html** 旋转查看晚安小院的月亮抱枕、蝴蝶兰和猫爬架，**gallery.html** 保留一室闲茶的茶桌、软垫扶手椅和三屉边柜。浏览器需要 WebGL 2。构造源码分别在 night.py 和 examples.py。发布包提供六份作品 JSON、renders 中的十二张实景，以及 compare 中的三组五角度对照。
+**AI 创作者请先读 [独立审核流程](AUDIT.md)**。每件作品独立送审，审核员看五面实景，程序检查连接和尺度，创作者自动处理最多三轮返工。独立审核由宿主调用子智能体，生成送审材料需 Playwright 和 Chromium。
+
+打开 **garden.html** 看绣球盆栽《雨后蓝》。解压后先读 [AI 家具创作品质指南](QUALITY.md)。打开 **night.html** 旋转查看晚安小院的月亮抱枕、蝴蝶兰和猫爬架，**gallery.html** 保留一室闲茶的茶桌、软垫扶手椅和三屉边柜。浏览器需要 WebGL 2。构造源码分别在 night.py 和 examples.py。发布包提供七份作品 JSON、renders 中的十四张实景，以及 compare 中的三组五角度对照。
 
 建模、检查、导出和生成网页只需要 Python 3.10+ 标准库，无需 Blender、Node.js 或密钥。进入包含 furniture.py 的目录，把自己的脚本放在同一目录。Linux 和 macOS 可将 python 换成 python3。
 
@@ -75,6 +77,21 @@ p.preview("sprig.html")
 - 叶片和花瓣可选 `axis=(1,0,0)` 作为宽度参考方向，避开路径切线方向。沿 X 生长可选 `axis=(0,0,-1)`。边缘沿切线与宽度方向的叉积卷起，`cup` 是最大卷边量（米），可用负值反向。`twist` 是从根到尖的总扭转角度，范围 ±360°。`steps` 默认 20，可设为 4–64。
 - 三种方法都支持 center、rotate 和 name。导出时统一记录为 `loft` 曲面截面，保持纯数据格式 dream-furniture/1。新版可以打开 V0.30 作品，含 loft 的新作品请使用 V0.30.1 或更新的兼容展厅。曲面急转、过度卷边仍可能自交，请查看侧面和俯视图。
 
+## 绣球与放射花序
+
+```python
+from furniture import Furniture
+m = Furniture("小绣球", "花枝")
+m.material("梗", "#426340").material("蕊", "#F6E8AF")
+m.material("蓝", "#91BDE9").material("紫", "#AAA0DE")
+m.rod("梗", (0,0,0), (0,.3,0), .005)
+m.flower_cluster(["蓝","紫"], (0,.3,0), .095, stem="梗", core="蕊",
+                 direction=(.1,1,.2), count=27, petals=4, spread=85)
+m.preview("flowers.html")
+```
+
+传入花瓣材质名或材质列表、花序中心和半径，再指定花梗及花心材质。让主枝末端抵达花序中心。小花会沿球冠分布，自动带梗并朝向外侧。direction 是花序主轴，spread 是从主轴向外的最大夹角（5–100 度），flower_size 可指定单朵直径（米）。count 可取 1–90，petals 可取 3–8。每朵占 petals + 2 个部件，仍受整件 600 部件与 30 万三角面上限约束。花球背面稀疏时试着把主轴扶正或调整直径和密度。见 [garden.py](garden.py)。
+
 ## 款式与检查
 
 - 用 `m.material("木框", "#975C3D", "wood")` 声明材质。支持 wood、cloth、metal、ceramic、stone、matte。颜色使用六位十六进制。用不同材质名区分需要独立换色的部位。
@@ -110,7 +127,8 @@ python furniture.py design.json --html review.html
 python furniture.py design.json --png review
 python examples.py -o new-showroom --render
 python night.py -o new-night --render
-python test_furniture.py
+python garden.py -o new-garden --render
+python -m unittest test_furniture test_audit
 ```
 
 从仓库源码运行时，先用 `python examples.py -o .` 生成三份示例供安装自检。重新生成完整发布包使用 `python pack.py`，需要 PNG 依赖。用 `from furniture import gallery` 引入展厅函数，调用 `gallery([a,b], "pair.html", placements=[(-.7,0,25),(.7,0,-15)])` 可合影，摆位按 X、Z、水平转角填写。组合视图用第一件作品的配色名切换各件同名款式。
