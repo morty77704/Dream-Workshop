@@ -1,10 +1,10 @@
-# 筑梦工坊 V0.22 · AI 建房说明
+# 筑梦工坊 V0.25 · AI 建房说明
 
 根据委托人的要求设计一栋住宅。允许自由创作时，先根据自己的角色设定想一想每天在哪里醒来、工作、吃饭和放松，用具体的空间和家具表达这些习惯。不要把私人对话、真实住址或凭据写进文件。
 
 ## 交付方式
 
-请交付一个可解析的 UTF-8 JSON 文件 plan.json。无法附文件时，单独输出一个 JSON 对象，不要代码围栏、注释或省略号。以下示例是语法参考，可从空白开始设计。输出 dream/1 设计稿，交给筑梦工坊 V0.22 离线工具生成正式存档。没有执行检查时不要声称验收通过。
+请交付一个可解析的 UTF-8 JSON 文件 plan.json。无法附文件时，单独输出一个 JSON 对象，不要代码围栏、注释或省略号。以下示例是语法参考，可从空白开始设计。输出 dream/1 设计稿，可直接交给筑梦工坊 V0.24 编辑器打开，也可用 V0.22 转换工具生成正式存档。没有执行检查时不要声称验收通过。
 
 ```json
 {"format":"dream/1","name":"午后小间","levels":[{"rooms":[
@@ -27,7 +27,8 @@
 - 先按原尺寸布置。转 90° 后宽深对换。其他角度的占地宽约为 |cos|×宽 + |sin|×深，占地深约为 |sin|×宽 + |cos|×深。中心距墙至少半个占地尺寸再加 0.12 米，摆进本房间内部。高柜不能超过层高。避免家具堵门，留出步行通道。地毯可与其他物件重叠。
 - 楼梯和挑空写在上层 links 中。例 `[{"type":"stair","x":4,"z":3,"turn":0,"style":"oak"}]`。x、z 是中心，turn 0/1/2/3 对应上层出口朝图上/右/下/左，款式 oak、walnut、iron。下层高 2.85 时建议上下层都留一块宽 1.6、长 4.9 米的空地且落在同一间内，横向楼梯交换长宽。更高楼层的梯段长度约为下层高度×1.2，最小 3.6，加上两头共 1.2 米余量。
 - 挑空例 `{"type":"void","x":2,"z":2,"w":2,"d":1.5,"style":"iron"}`。款式 oak、iron、none。宽深各 0.6–30 米，四周留 0.15 米。楼梯、挑空及家具不应相撞。阁楼和上下层入口要能实际走通。
-- 可运行 Node.js 时，在开发包根目录用 `node sdk/architecture/dream.cjs check plan.json` 检查，再用 `node sdk/architecture/dream.cjs build plan.json house.json` 生成存档。只有说明文件时，直接交付 plan.json。
+- 拿到 V0.25 验房工具时，在 inspect.cjs 所在目录执行 `node inspect.cjs plan.json --json`。需要 Node.js 18 或更新版本，无需 npm install。在仓库根目录可用 `node sdk/architecture/inspect.cjs plan.json --json`。
+- 保留原稿，在副本中修正 issues，再次运行，直到 ready 为 true 或明确说明未解决的问题。退出码 1 表示有错误或提醒，2 表示输入或运行异常。按需执行 `node sdk/architecture/dream.cjs build plan.json house.json` 生成存档。
 
 ## 收到错误时
 

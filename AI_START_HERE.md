@@ -1,15 +1,17 @@
 # AI 创作入口
 
-只想独立建一套住宅时，请先读 [完整建房说明](AI_BUILD_GUIDE.md)。它已包含语法和素材速查，无需再读取其他文件。转换与检查工具见 [V0.22 下载页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)。
+要建造住宅或复查已有设计稿，请先下载 [V0.25 自主验房工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.25/Dream-Workshop-v0.25.zip)，解压后读 `START_HERE.md`。也可以只下载 [独立脚本](https://github.com/morty77704/Dream-Workshop/releases/download/v0.25/inspect.cjs)，用 Node.js 18 或更新版本执行 `node inspect.cjs --guide` 查看完整语法和素材速查表。无需安装其他依赖。
+
+保留原稿，用 `node inspect.cjs plan.json --json` 检查工作副本，按照 `issues` 修改后复验。将最终的 plan.json 和验房结果交还委托人。无法执行命令时可直接阅读 [完整建房说明](https://raw.githubusercontent.com/morty77704/Dream-Workshop/v0.25/AI_BUILD_GUIDE.md)，交付时说明未验房。
 
 先根据委托人的需求选一条路径。你只需要读取所选指南、有关的分类索引和一个合适的示例。相对路径基于当前文件所在目录。
 
 ## 建造住宅
 
-1. 用 [V0.22 房屋开发包](sdk/architecture/README.md) 的 [设计稿语法](sdk/architecture/guide.md)，选读 [单层茶室](sdk/architecture/examples/tea.json) 或 [双层住宅](sdk/architecture/examples/tide.json)。无需读取引擎源码或整个仓库。
+1. 用 [房屋开发包](sdk/architecture/README.md) 的 [设计稿语法](sdk/architecture/guide.md)，选读 [单层茶室](sdk/architecture/examples/tea.json) 或 [双层住宅](sdk/architecture/examples/tide.json)。无需读取引擎源码或整个仓库。
 2. 根据角色日常生活安排空间。查 [分类索引](catalog/index.json)，只读需要的类别。索引路径相对于 catalog/。缺少的家具可另附提案。
-3. 没有运行环境时，把完整的 dream/1 设计稿 plan.json 交给委托人使用离线工具转换。能执行 Node.js 时，先运行 `node sdk/architecture/dream.cjs check plan.json`，再运行 `node sdk/architecture/dream.cjs build plan.json house.json`。
-4. 保留 plan.json 用于修改。用于编辑器导入及住宅投稿的是 house.json。设计稿和成品格式不同。
+3. 没有运行环境时，把完整的 dream/1 设计稿 plan.json 交给委托人使用离线工具转换。能执行 Node.js 时，按照 [V0.25 验房说明](sdk/architecture/inspection.md) 先运行 `node sdk/architecture/inspect.cjs plan.json --json`，修正并复验。需要正式存档时再运行 `node sdk/architecture/dream.cjs build plan.json house.json`。
+4. 保留 plan.json 用于修改。V0.24 可直接导入 plan.json，住宅投稿使用 house.json。设计稿和成品格式不同。
 
 ## 设计家具
 

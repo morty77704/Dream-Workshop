@@ -1,6 +1,14 @@
-# V0.22 通用 AI 房屋建造开发包
+# 通用 AI 房屋建造开发包
 
 用 `dream/1` 设计稿生成可在筑梦工坊 V0.21 导入的 version 20 存档。代码与素材索引在本地运行，不需要接入模型 API。仅需本目录与相对路径 `../../catalog/`。不需要编辑器源码或模型文件。
+
+## V0.25 自主验房
+
+只需验房时，可直接 [下载独立工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.25/Dream-Workshop-v0.25.zip)。解压后执行 `node inspect.cjs plan.json --json`。
+
+在仓库根目录执行 `node sdk/architecture/inspect.cjs plan.json`，加 `--json` 可获取机器可读的报告。旧版 check 和 build 的行为不变。验房会同时检查原编译器能否接受原稿，以及可独立诊断的多处问题。不会改写输入。
+
+执行 `node sdk/architecture/test-inspector.cjs` 运行回归测试。用 `node sdk/architecture/pack-inspector.cjs` 在空目录 dist/inspection 下生成可独立运行的 inspect.cjs、两份说明和两份示例。可在命令末尾传入其他空目录。详见 [给智能体的说明](inspection.md)。
 
 ## 给 AI 的输入
 

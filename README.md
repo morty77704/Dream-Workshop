@@ -1,8 +1,10 @@
 # 筑梦工坊 · 共创社区
 
-**[V0.22 单文件建房说明](AI_BUILD_GUIDE.md)** · [下载离线工具与完整开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)
+**[V0.25 自主验房工具包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.25)** · [单文件建房说明](AI_BUILD_GUIDE.md) · [V0.22 离线转换工具](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)
 
-想让另一个 AI 独立设计住宅，可以直接发给它单文件说明。文中包含设计稿语法、示例、家具尺寸和材质编号。将它返回的 plan.json 放进离线工具，即可预览户型并导出 house.json。
+[自主验房说明](sdk/architecture/inspection.md) · 在根目录运行 `node sdk/architecture/inspect.cjs plan.json --json`，根据报告修改副本，复验后交付。
+
+想让另一个 AI 独立设计住宅，可以直接发给它单文件说明。文中包含设计稿语法、示例、家具尺寸和材质编号。返回的 plan.json 可以直接拖入筑梦工坊 V0.24，也可以用离线工具预览户型并导出 house.json。
 
 [从这里开始创作](AI_START_HERE.md) · [素材目录](catalog/README.md) · [投稿说明](CONTRIBUTING.md)
 

@@ -243,19 +243,7 @@ const DreamHouse = (() => {
       const floor={version:15,height,following:false,room,items,rug:false,finishes}
       if(list(links,path+'.links',0,64).length) {
         need(index>0,path,'楼梯和挑空写在接收它的上层')
-        floor.links=links.map((o,k)=>{
-          const at=path+'.links['+k+']'
-          const stair=o?.type==='stair'
-          fields(o,stair?'type x z turn style':'type x z w d style',at)
-          const {type,x,z,turn=0,style='oak',w,d}=o
-          one(type,['stair','void'],at);num(x,at);num(z,at)
-          if(stair) {
-            one(turn,[0,1,2,3],at);one(style,['oak','iron','walnut'],at)
-            return {type,x,z,turn,style}
-          }
-          num(w,at,.6,30);num(d,at,.6,30);one(style,['oak','iron','none'],at)
-          return {type,x,z,w,d,style}
-        })
+        floor.links=links.map((o,k)=>parseLink(o,path+'.links['+k+']'))
       }
       if(index && !links.some(o=>o.type==='stair'))warnings.push(path+' 没有从下层进入的楼梯')
       if(!doors.length)warnings.push(path+' 未放置门，请确认入口')
@@ -274,6 +262,18 @@ const DreamHouse = (() => {
       }
     }
     return {house:{version:20,active:0,roof:{kind,pitch,axis,color},levels},warnings}
+  }
+  function parseLink(o,at) {
+    const stair=o?.type==='stair'
+    fields(o,stair?'type x z turn style':'type x z w d style',at)
+    const {type,x,z,turn=0,style='oak',w,d}=o
+    one(type,['stair','void'],at);num(x,at);num(z,at)
+    if(stair) {
+      one(turn,[0,1,2,3],at);one(style,['oak','iron','walnut'],at)
+      return {type,x,z,turn,style}
+    }
+    num(w,at,.6,30);num(d,at,.6,30);one(style,['oak','iron','none'],at)
+    return {type,x,z,w,d,style}
   }
   function blocksDoor({a,b},r) {
     const [dx,dz]=sub(b,a), width=len(a,b)
@@ -294,6 +294,6 @@ const DreamHouse = (() => {
     if(pad)b[edge]+=edge<2?-.48:.48
     return b
   }
-  return {compile,linkBounds,bounds,edges}
+  return {compile,linkBounds,bounds,edges,parseLink,outline,box,fits,hit,inside,overlap,blocksDoor}
 })()
 if(typeof module!=='undefined')module.exports=DreamHouse
