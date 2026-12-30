@@ -1,5 +1,9 @@
 # AI 创作入口
 
+## 庭院 Beta（开发分支）
+
+如需露天庭院、多栋独立建筑与平面地皮，先读 [地皮开发指南](sdk/architecture/LOT_GUIDE.md) 与 [庭院示例](sdk/architecture/examples/courtyard.json)。使用本分支 SDK 或重新打包，旧版发布包尚不支持 lot。
+
 [V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
 
 委托前先查云端图鉴，再查内置素材。V0.34 编辑器可直接打开带版本引用的住宅 JSON。旧版建房包和委托工具的本地搜索仅含内置家具。

@@ -108,6 +108,9 @@ def sheet(house, floor, report):
     pts = [p for r in rooms for p in r.points]
     ll, tt = map(min, zip(*pts))
     rr, bb = map(max, zip(*pts))
+    lot = house.data.get('lot') if floor == 1 else None
+    if lot:
+        ll,tt,rr,bb=lot['x'],lot['z'],lot['x']+lot['size'],lot['z']+lot['size']
     w, d = rr - ll, bb - tt
     H = max(930, 235 + len(rooms) * 55 + n * 24)
     scale = min(965 / w, 675 / d)
@@ -166,6 +169,18 @@ def sheet(house, floor, report):
     txt(1042, 41, "北", 13, INK, True, "middle")
     line((38, 106), (1054, 106), "#d3dcd3")
     out('<g clip-path="url(#plan)">')
+    if lot:
+        colors=dict(grass="#afc6a1",gravel="#cbbda8",stone="#bfbeb4",sand="#e6d6b8",water="#80b9b1",wood="#a78b6b")
+        rect((ll,tt,rr,bb), f'fill="{colors[lot.get("ground","grass")]}" stroke="#536b56" stroke-width="2"')
+        for p in lot.get("patches", []):
+            x,z,w1,d1=p["x"],p["z"],p["w"],p["d"]
+            if p.get("shape")=="ellipse":
+                cx,cy=pt(x,z);out(f'<ellipse cx="{cx}" cy="{cy}" rx="{w1*scale/2}" ry="{d1*scale/2}" fill="{colors[p["material"]]}"/>')
+            else:rect((x-w1/2,z-d1/2,x+w1/2,z+d1/2),f'fill="{colors[p["material"]]}"')
+        for o in lot.get("objects",[]):
+            x,z=pt(o["x"],o["z"]);out(f'<ellipse cx="{x}" cy="{z}" rx="{o.get("w",1)*scale/2}" ry="{o.get("d",1)*scale/2}" fill="#486c51" opacity=".7"/>')
+        for i,row in enumerate(lot.get("items",[])):
+            x,y=pt(row[1],row[2]);txt(x,y,f"庭{i+1}",12,INK,True,"middle")
     for r in rooms:
         out(
             f'<polygon points="{poly(r.points)}" fill="{["#f5e8d6","#e1eee8","#e7ebf0","#f4e4e2"][r.index%4]}" stroke="none"/>'

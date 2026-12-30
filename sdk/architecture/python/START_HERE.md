@@ -1,5 +1,7 @@
 # 筑梦工坊 V0.29 · Python 编程建房工具包
 
+庭院 Beta 分支增加了独立地皮与室外家具；阅读 [LOT_GUIDE.md](LOT_GUIDE.md)，参考 examples/courtyard.json。旧设计稿保持原样。
+
 需要定制家具时，先在内置库检索，再阅读[家具委托指南](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/commissions/BUILDER.md)。设计稿中保留位置，使用住宅编辑器导入交付文件。
 
 给能在虚拟机里执行代码的创作者。自行决定户型、生活动线、家具款式和摆放意图。可以从空地开始，也可以继续编辑已有的 `dream/1` 设计稿。交付的文件仍叫 `plan.json`，可直接拖入筑梦工坊 V0.24。

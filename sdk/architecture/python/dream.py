@@ -189,6 +189,30 @@ class House:
         house.floors = [Floor(house, i, data) for i, data in enumerate(raw["levels"])]
         return house
 
+    def set_lot(self, x, z, size, *, ground="grass"):
+        """Optional independent square land, in world meters; does not move rooms."""
+        self.data["lot"] = dict(x=_number(x), z=_number(z), size=_number(size),
+                                ground=ground, patches=[], objects=[], items=[])
+        return self.data["lot"]
+
+    def lot_patch(self, material, x, z, w, d, *, shape="rect"):
+        row = dict(material=material, x=_number(x), z=_number(z), w=_number(w),
+                   d=_number(d), shape=shape)
+        self.data["lot"]["patches"].append(row)
+        return row
+
+    def lot_object(self, kind, x, z, w=1, d=1, h=1, *, angle=0):
+        row = dict(kind=kind, x=_number(x), z=_number(z), w=_number(w),
+                   d=_number(d), h=_number(h), angle=_number(angle))
+        self.data["lot"]["objects"].append(row)
+        return row
+
+    def lot_furniture(self, id, x, z, angle=0, *, scale=1, variant="original"):
+        sizes = scale if isinstance(scale, (tuple, list)) else [scale]*3
+        row = [id, _number(x), _number(z), _number(angle), *map(_number,sizes),variant]
+        self.data["lot"]["items"].append(row)
+        return row
+
     def add_floor(self, height=2.85, *, facade="lime", variant=0):
         _number(height)
         if (

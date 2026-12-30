@@ -30,7 +30,7 @@ if(require.main===module)try {
     if(!input || cmd==='build'&&!out)throw Error('请指定设计稿，build 还需指定输出路径')
     if(out && path.resolve(input)===path.resolve(out))throw Error('输出路径不能与设计稿相同')
     const {house,warnings}=build(read(input))
-    const summary=house.levels.length+' 层 · '+house.levels.reduce((n,l)=>n+l.items.length,0)+' 组家具'
+    const summary=house.levels.length+' 层 · '+house.levels.reduce((n,l)=>n+l.items.length,0)+' 组室内家具'+(house.lot?' · '+house.lot.items.length+' 组室外家具 · '+house.lot.objects.length+' 个景观':'')
     warnings.forEach(w=>console.error('提醒 · '+w))
     if(cmd==='build') {
       fs.writeFileSync(out,JSON.stringify(house,null,2)+'\n',{flag:option==='--force'?'w':'wx'})

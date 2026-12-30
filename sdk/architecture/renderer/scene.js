@@ -1,6 +1,7 @@
 // A read-only scene. Only validated, compiled data enters this context.
 (() => {
-  const {T, shell, furniture, cover, buildConnections, containsXZ} = DreamGraphics
+  const {shell, furniture, cover, buildConnections, containsXZ} = DreamGraphics
+  const T=DreamGraphics.Tfull||DreamGraphics.T
   const canvas = document.createElement('canvas')
   const gpu = new T.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true})
   gpu.localClippingEnabled = true
@@ -55,6 +56,7 @@
       layers.push({walls,height:data.height})
       y += data.height+.187
     }
+    if(project.lot&&roomIndex===null&&(!floor||floor===1))world.add(DreamLotScene.build(T,project.lot,furniture))
     const box = new T.Box3().setFromObject(world)
     const center = box.getCenter(new T.Vector3())
     const radius = box.getSize(new T.Vector3()).length()/2+1

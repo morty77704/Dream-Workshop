@@ -21,7 +21,7 @@ function inspect(plan){
  let errors=0,warnings=0,compiled=false,compilerError='',truncated=false,partial=false
  const levels=list(plan?.levels)
  let notices=[]
- const stats={levels:levels.length,rooms:0,items:0}
+ const stats={levels:levels.length,rooms:0,items:0,...(plan?.lot?{outdoorItems:list(plan.lot.items).length,landscapeObjects:list(plan.lot.objects).length}:{})}
  function add(severity,code,path,message,hint,extra={}){
   if(issues.length>=300){truncated=true;return}
   const key=[severity,code,path,message,extra.related].join('|')
@@ -42,7 +42,8 @@ function inspect(plan){
   if(compiled&&notices.length&&!warnings){
    for(const w of notices)warn('COMPILER_WARNING','$',w,'请复核原编译器给出的提醒。')
   }
-  if(!compiled&&!errors)fail('SCHEMA','$',compilerError,'按开发包语法修正该字段，再次验房。')
+  if(!compiled&&compilerError.startsWith('lot'))fail('LOT','lot',compilerError,'校正地皮边界、物件占地或室外家具引用。')
+  else if(!compiled&&!errors)fail('SCHEMA','$',compilerError,'按开发包语法修正该字段，再次验房。')
   if(truncated)partial=true
   issues.sort((a,b)=>Number(a.severity==='warning')-Number(b.severity==='warning'))
   return {version:'0.25',ready:compiled&&!errors&&!warnings&&!partial,compiled,

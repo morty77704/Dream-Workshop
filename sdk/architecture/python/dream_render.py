@@ -71,8 +71,10 @@ def _capture(data, cameras, width, height, staging):
                 page = browser.new_page(offline=True, service_workers="block")
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
-                for script in ("graphics.js", "scene.js"):
-                    page.add_script_tag(content=(_ASSETS / script).read_text("utf8"))
+                for script in ("graphics.js", "lot-scene.js", "scene.js"):
+                    source=(_ASSETS / script).read_text("utf8")
+                    if script=="graphics.js":source=source.replace("globalThis.DreamGraphics={shell:", "globalThis.DreamGraphics={Tfull:fs,shell:")
+                    page.add_script_tag(content=source)
                 if errors:
                     raise RuntimeError("WebGL2 初始化失败 " + errors[0])
                 page.evaluate("data => window.initDream(data)", data)
@@ -127,6 +129,7 @@ def render(request, output="renders", *, width=1280, height=960, batch=False, ov
     cameras = list(_cameras(request.get("camera"), data["counts"], batch))
     library = json.loads((_ASSETS / "models.json").read_text("utf8"))
     ids = {str(row[0]) for level in data["project"]["levels"] for row in level["items"]}
+    ids.update(str(row[0]) for row in data["project"].get("lot", {}).get("items", []))
     data["models"] = {key: library[key] for key in ids}
     del library
     out = Path(output)

@@ -1,5 +1,6 @@
 // Dream Workshop architecture SDK 0.22. No network, dynamic evaluation or editor code.
 'use strict'
+const DreamLot = require('./lot.cjs')
 const DreamHouse = (() => {
   const eps = 1e-7
   function need(ok, path, reason) {
@@ -124,7 +125,7 @@ const DreamHouse = (() => {
   }
 
   function compile(plan,lib) {
-    fields(plan,'format name roof levels','设计稿')
+    fields(plan,'format name roof levels lot','设计稿')
     need(plan.format==='dream/1','format','应为 dream/1，请输入设计稿，已有 house.json 可直接交给编辑器')
     const warnings=[], info=[]
     const {kind='hip',pitch=26,color='slate',axis='auto'}=plan.roof===undefined?{}:plan.roof||{}
@@ -261,7 +262,21 @@ const DreamHouse = (() => {
         reserved.push({area:r,name:label})
       }
     }
-    return {house:{version:20,active:0,roof:{kind,pitch,axis,color},levels},warnings}
+    const house={version:20,active:0,roof:{kind,pitch,axis,color},levels}
+    if(plan.lot!==undefined){
+      const lot=plan.lot
+      const normalized=lot&&Array.isArray(lot.items)?{...lot,items:lot.items.map(row=>{
+        if(!Array.isArray(row)||![7,8].includes(row.length))return row
+        const ref=row[0],id=Number.isSafeInteger(ref)?ref:Number(Object.keys(lib.furniture).find(k=>lib.furniture[k].name===ref))
+        const def=lib.furniture[id],choice=def?.variants.find(v=>v.key===(row[7]??'original')||v.name===(row[7]??'original'))
+        return choice?[id,...row.slice(1,7),...(row.length===8?[choice.key]:[])]:row
+      })}:lot
+      const lookup=(id,key)=>{const def=lib.furniture[id];return def?.variants.some(v=>v.key===key)?def:null}
+      house.version=21
+      house.lot=DreamLot.validate(normalized,levels,lookup)
+      warnings.push(...DreamLot.access(house.lot,levels,lookup))
+    }
+    return {house,warnings}
   }
   function parseLink(o,at) {
     const stair=o?.type==='stair'

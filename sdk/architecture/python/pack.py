@@ -50,9 +50,10 @@ with TemporaryDirectory() as tmp:
         "test_preview.py",
     ):
         shutil.copyfile(src / name, root / name)
+    shutil.copyfile(sdk / "LOT_GUIDE.md", root / "LOT_GUIDE.md")
     assets = root / "renderer"
     assets.mkdir()
-    for name in ("graphics.js", "models.json", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
+    for name in ("graphics.js", "models.json", "lot-scene.js", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
         shutil.copyfile(sdk / "renderer" / name, assets / name)
     for script in ["test_kit.py", "test_preview.py", "test_render.py", "test_review.py", "example.py"]:
         subprocess.run([sys.executable, "-B", "-X", "utf8", script], cwd=root, check=True)
