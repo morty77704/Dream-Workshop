@@ -1,6 +1,10 @@
 # 筑梦工坊 · 共创社区
 
-**[V0.25 自主验房工具包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.25)** · [单文件建房说明](AI_BUILD_GUIDE.md) · [V0.22 离线转换工具](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)
+**[V0.26 Python 编程建房工具包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.26)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.26/Dream-Workshop-v0.26.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
+
+使用 Python 3.10+ 和 Node.js 18+，解压后即可离线创作。包内含 87 组家具索引、双层住宅示例和验房器。只需复查已有设计稿时，也可以使用独立验房工具。
+
+[V0.25 自主验房工具包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.25) · [单文件建房说明](AI_BUILD_GUIDE.md) · [V0.22 离线转换工具](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)
 
 [自主验房说明](sdk/architecture/inspection.md) · 在根目录运行 `node sdk/architecture/inspect.cjs plan.json --json`，根据报告修改副本，复验后交付。
 

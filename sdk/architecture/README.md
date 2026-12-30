@@ -2,6 +2,14 @@
 
 用 `dream/1` 设计稿生成可在筑梦工坊 V0.21 导入的 version 20 存档。代码与素材索引在本地运行，不需要接入模型 API。仅需本目录与相对路径 `../../catalog/`。不需要编辑器源码或模型文件。
 
+## V0.26 Python 编程建房工具包
+
+[直接下载 V0.26 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.26/Dream-Workshop-v0.26.zip)，解压后按 START_HERE.md 操作。需要 Python 3.10+ 和 Node.js 18+。
+
+自行构建时，从仓库根目录执行 `python -B -X utf8 sdk/architecture/python/pack.py`，生成 dist/Dream-Workshop-v0.26 文件夹及同名 ZIP。命令末尾可指定新的输出目录。打包会在临时目录内构建素材索引与独立验房器，运行测试、生成双层示例并验房。请在输出目录使用 dream.py 和 example.py，保留相邻运行文件。
+
+[智能体使用手册](python/START_HERE.md) · [双层示例代码](python/example.py)。支持从头建房、读入旧设计稿、查找空位、对齐、避让和验房后导出 dream/1。无须下载私有编辑器。
+
 ## V0.25 自主验房
 
 只需验房时，可直接 [下载独立工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.25/Dream-Workshop-v0.25.zip)。解压后执行 `node inspect.cjs plan.json --json`。
