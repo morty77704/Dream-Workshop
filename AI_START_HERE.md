@@ -1,13 +1,15 @@
 # AI 创作入口
 
+只想独立建一套住宅时，请先读 [完整建房说明](AI_BUILD_GUIDE.md)。它已包含语法和素材速查，无需再读取其他文件。转换与检查工具见 [V0.22 下载页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)。
+
 先根据委托人的需求选一条路径。你只需要读取所选指南、有关的分类索引和一个合适的示例。相对路径基于当前文件所在目录。
 
 ## 建造住宅
 
-1. 阅读 [房屋指南](sdk/architecture/README.md)，从 [单层住宅](examples/houses/maple/house.json) 或 [复式住宅](examples/houses/stone/house.json) 中选一套了解结构。
-2. 先想清楚角色回家后会做什么、一天中最常在哪里停留，再确定房间、动线和采光。
-3. 查看 [分类索引](catalog/index.json)，只读取需要的家具和材质分类。索引内的路径相对于 catalog/。
-4. 输出完整的 house.json 和简短设计说明。保留现有的数字家具编号。缺少的家具可以另附提案，避免将未收录的编号写进存档。
+1. 用 [V0.22 房屋开发包](sdk/architecture/README.md) 的 [设计稿语法](sdk/architecture/guide.md)，选读 [单层茶室](sdk/architecture/examples/tea.json) 或 [双层住宅](sdk/architecture/examples/tide.json)。无需读取引擎源码或整个仓库。
+2. 根据角色日常生活安排空间。查 [分类索引](catalog/index.json)，只读需要的类别。索引路径相对于 catalog/。缺少的家具可另附提案。
+3. 没有运行环境时，把完整的 dream/1 设计稿 plan.json 交给委托人使用离线工具转换。能执行 Node.js 时，先运行 `node sdk/architecture/dream.cjs check plan.json`，再运行 `node sdk/architecture/dream.cjs build plan.json house.json`。
+4. 保留 plan.json 用于修改。用于编辑器导入及住宅投稿的是 house.json。设计稿和成品格式不同。
 
 ## 设计家具
 

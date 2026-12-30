@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>筑梦工坊 · AI 房屋建造开发包 V0.22</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#213f38;--green:#245948;--line:#dbdfd6;--mute:#65756b;--paper:#fffefa}
+body{margin:0;color:var(--ink);background:#f2f2eb;font:14px/1.6 "Microsoft YaHei",sans-serif}
+button,select,input{font:inherit;color:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);white-space:nowrap}
+button,select{cursor:pointer}button:hover,select:hover{background:#e9efe7}button:disabled{opacity:.45;cursor:default}
+header,.row,nav,footer{display:flex;align-items:center;gap:10px}
+header{height:75px;background:var(--paper);border-bottom:1px solid var(--line);padding:0 2.4vw}
+h1,h2,p{margin:0}h1,h2{font:700 24px/1.4 SimSun,serif;letter-spacing:.05em}
+header small{margin-left:8px;padding-left:18px;border-left:1px solid var(--line);color:var(--mute);font-size:14px}
+header b{color:#8c6a36;font:14px Georgia}
+.mark{width:40px;height:40px;padding:7px;background:var(--ink);border-radius:12px}
+.grow{flex:1}.primary{background:var(--green);color:white;border-color:var(--green);font-weight:bold;padding-inline:22px}
+.primary:hover{background:#163f34}
+main{display:grid;grid-template-columns:minmax(355px,34%) minmax(0,1fr);gap:18px;padding:20px 2.4vw;height:calc(100dvh - 75px);min-height:580px;max-width:1800px;margin:auto}
+section{border:1px solid var(--line);border-radius:16px;background:var(--paper);display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 3px 12px #3b493407}
+nav{padding:15px 18px;border-bottom:1px solid var(--line);min-height:69px}
+nav strong{font-size:16px}nav button,nav select,footer button{font-size:13px;padding:6px 11px}
+textarea{flex:1;width:100%;resize:none;border:none;outline:none;padding:17px 20px;background:#f9faf6;color:#324f46;font:14px/1.72 Consolas,monospace;white-space:pre;tab-size:2;min-height:90px}
+textarea:focus{box-shadow:inset 0 0 0 2px #88af9e}
+footer{padding:12px 17px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
+#status{font-weight:bold;color:#206650}
+#status:before{content:"";display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:8px}
+#status.warn{color:#935620}#status.fail{color:#a63922}
+#errors{color:#8c421f;font-size:13px;max-height:115px;overflow:auto;padding:0 16px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff3e4}
+#errors:not(:empty){padding-block:10px}
+#floors{border-radius:10px;background:#f2f2ec;padding:4px;display:flex;max-width:48%;overflow:auto}
+#floors button{background:transparent;border:0;padding:6px 16px;border-radius:7px}
+#floors .on{background:var(--green);color:white}
+#canvas{flex:1;position:relative;min-height:0;background:#faf9f3}
+#map{width:100%;height:100%;position:absolute;inset:0}
+#map g[data-n]:hover{stroke:#d16a31;stroke-width:.055;cursor:help}
+#meta{font-size:13px;color:var(--mute)}
+.key{width:16px;height:4px;display:inline-block;background:var(--t);margin-right:6px;vertical-align:middle}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);padding:20px;width:min(720px,95vw)}
+dialog::backdrop{background:#17362e77}dialog input{width:100%;margin:14px 0}#rows{max-height:53vh;overflow:auto}
+article{padding:10px 2px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+article small{font-size:13px;color:var(--mute);display:block}
+#hint{color:#66766c;min-height:36px;text-align:center;font-size:13px;background:#faf9f3}
+@media(max-width:960px){header small,#meta{display:none}main{padding:12px;gap:10px}nav{padding:11px;gap:6px}h2{font-size:19px}}
+@media(max-width:760px){main{display:flex;flex-direction:column;height:auto}section:first-child{height:410px}section+section{height:530px}header{height:auto;min-height:62px;gap:6px;flex-wrap:wrap;padding:10px}header button,.primary{font-size:12px;padding:7px}header b,.mark{display:none}header{gap:4px}header button,.primary{padding:6px}h1{font-size:18px}.mark{width:30px;height:30px;padding:4px}footer{padding:9px}#hint{font-size:12px}nav{flex-wrap:wrap}}
+</style>
+<header>
+<svg class="mark" viewBox="0 0 28 28" fill="none" stroke="#fae0a2" stroke-linejoin="round" stroke-width="2"><path d="M2 13 14 3l12 10M5 11v14h18V11M11 25v-9h6v9"/></svg>
+<h1>筑梦工坊</h1><b>V0.22</b><small>AI 房屋建造开发包</small><div class="grow"></div>
+<button id="guide" title="下载发给其他 AI 的建房说明">下载 AI 说明</button><button id="library">查素材</button><button class="primary" id="export">导出房屋存档 ↓</button>
+</header>
+<main>
+<section>
+<nav><strong>设计稿</strong><span class="grow"></span>
+<select id="sample" aria-label="载入示例"><option value="">选择示例</option><option value="tea">午后小间</option><option value="tide">潮汐书屋</option></select>
+<button id="load">打开文件</button><input id="file" type="file" accept=".json" hidden></nav>
+<textarea id="draft" spellcheck="false" wrap="off" aria-label="粘贴 AI 生成的 JSON 设计稿" placeholder="在此粘贴 AI 生成的 JSON 设计稿"></textarea>
+<div id="errors" role="alert"></div>
+<footer><span id="status" role="status"></span><span class="grow"></span><button id="format">整理格式</button><button id="save">保存设计稿</button></footer>
+</section>
+<section>
+<nav><h2 id="title"></h2><span id="meta"></span><span class="grow"></span><div id="floors"></div></nav>
+<div id="canvas"><svg id="map" role="img" aria-label="户型及家具位置示意图"></svg></div>
+<div id="hint"></div>
+<footer><span><i class="key" style="--t:#244d40"></i>墙体</span><span><i class="key" style="--t:#b07132"></i>门洞</span><span><i class="key" style="--t:#589fa7"></i>窗</span><span class="grow"></span>平面示意 · 导出后用 V0.21 查看三维实景</footer>
+</section>
+</main>
+<dialog id="find"><div class="row"><h2>素材速查</h2><span class="grow"></span><button id="close">关闭</button></div><input id="search" type="search" placeholder="搜索家具名称、编号、材质或款式" aria-label="搜索素材"><div id="rows"></div></dialog>
+<script>
+/*ENGINE*/
+</script>
+<script>
+const card=/*CARD*/,lib=/*LIB*/, samples=/*SAMPLES*/
+const $=id=>document.getElementById(id)
+let current=null,level=0,dirty=false
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function pretty(v,depth=0){
+  if(!v || typeof v!=='object')return JSON.stringify(v)
+  const arr=Array.isArray(v),entries=Object.entries(v)
+  if(!entries.length || (arr&&v.every(item=>typeof item!=='object')))return JSON.stringify(v)
+  const indent='  '.repeat(depth)
+  return (arr?'[':'{')+'\n'+entries.map(([k,t])=>indent+'  '+(arr?'':JSON.stringify(k)+': ')+pretty(t,depth+1)).join(',\n')+'\n'+indent+(arr?']':'}')
+}
+function draw() {
+  const {house,plan}=current
+  const floor=house.levels[level], spec=floor.room,rooms=spec.rooms||[spec], names=plan.levels[level].rooms
+  $('title').textContent=String(plan.name||'未命名住宅').slice(0,20)
+  $('meta').textContent=rooms.length+' 间 · '+floor.items.length+' 组家具'
+  $('floors').replaceChildren(...house.levels.map((_,i)=>{
+    const b=document.createElement('button')
+    b.textContent=i+1+'F';b.className=i===level?'on':'';b.onclick=()=>{level=i;draw()}
+    return b
+  }))
+  const {bounds,edges,linkBounds}=DreamHouse
+  const [l,t,r,b]=bounds(rooms.flatMap(o=>o.points))
+  const size=Math.max(r-l,b-t)/10
+  const margin=size*.95
+  const svg=$('map')
+  svg.setAttribute('viewBox',[l-margin,t-margin,r-l+2*margin,b-t+2*margin].join(' '))
+  const line=([a,b],stroke,width,extra='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+stroke+'" stroke-width="'+width+'" '+extra+'/>'
+  const rect=(x,y,w,h,c,rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+rx+'"/>'
+  const label=(x,z,txt)=>'<text x="'+x+'" y="'+z+'" text-anchor="middle" dominant-baseline="middle" font-size="'+.22*size+'" fill="#264c43">'+escape(txt)+'</text>'
+  let content='<defs><pattern id="grid" width="0.5" height="0.5" patternUnits="userSpaceOnUse"><path d="M.5 0H0V.5" stroke="#80917b" stroke-opacity=".23" fill="none" stroke-width=".014"/></pattern></defs>'
+  const color=s=>lib.floors.find(v=>v.id===s.id).variants[s.v].color
+  for(const [i,room] of rooms.entries()) {
+    const [base,...patches]=floor.finishes.floors.filter(o=>o.room===i)
+    content+='<polygon points="'+room.points.join(' ')+'" fill="'+color(base.style)+'" opacity=".42"/>'
+    for(const {rect:[x,y,u,v],style} of patches)content+='<g opacity=".56">'+rect(x,y,u-x,v-y,color(style))+'</g>'
+  }
+  content+=rect(l-80,t-80,r-l+160,b-t+160,'url(#grid)')
+  for(const room of rooms)for(const e of edges(room.points))content+=line(e,'#294c40',.105,'stroke-linecap="round"')
+  for(const e of spec.railings||[])content+=line(e,'#faf9f3',.12)+line(e,'#496356',.075,'stroke-dasharray=".13 .07"')
+  for(const d of spec.doors||[]) {
+    const {a,b}=d
+    content+=line([a,b],'#faf9f3',.135)+line([a,b],'#ba793d',.035,'stroke-dasharray=".085 .035"')
+    if(d.kind==='oak')content+=line([a,[a[0]+(a[1]-b[1])*.77,a[1]+(b[0]-a[0])*.77]],'#ba793d',.055)
+  }
+  for(const {a,b} of spec.windows)content+=line([a,b],'#46868d',.145)+line([a,b],'#dbf6f7',.065)
+  for(const upper of [level,level+1])for(const link of house.levels[upper]?.links||[]) {
+    if(upper!==level && link.type==='void')continue
+    const [x,y,u,v]=linkBounds(link,house.levels[upper-1].height)
+    content+='<g stroke="#745b46" stroke-width=".024">'+rect(x,y,u-x,v-y,'#fff8e9')
+    if(link.type==='stair')for(let n=1;n<15;n++) {
+      const a=x+(u-x)*n/15,b=y+(v-y)*n/15
+      content+=line(link.turn%2?[[a,y],[a,v]]:[[x,b],[u,b]],'#927960',.018)
+    }
+    content+='</g>'+label(link.x,link.z,link.type==='void'?'挑空':upper===level?'下楼':'上楼')
+  }
+  const rug=id=>[160,161,162].includes(id)
+  for(const [id,x,z,a,sx,sy,sz,key='original'] of [...floor.items].sort(([i],[j])=>+rug(j)-+rug(i))) {
+    const item=lib.furniture[id],tone=item.variants.find(v=>v.key===key)
+    const w=item.size[0]*sx,d=item.size[2]*sz
+    const c=tone.hex, lamp=[2,11,112,143,161,163,164,165,166].includes(id)
+    const name=item.name+' · '+tone.name+'  ('+x+', '+z+')'
+    content+='<g data-n="1" transform="translate('+x+' '+z+') rotate('+(-a)+')" stroke="#635945" stroke-width=".021"><title>'+escape(name)+'</title>'
+    if(rug(id))content+='<g opacity=".55" stroke-dasharray=".08 .04">'+rect(-w/2,-d/2,w,d,c,lamp?2:.05)+rect(-w/2+.08,-d/2+.08,w-.16,d-.16,'none',lamp?2:0)+'</g>'
+    else {
+      content+=rect(-w/2,-d/2,w,d,c,lamp||id===1?2:.074)
+      if([0,42,100,101,104,105,10,14,108,109,107,131,133,27].includes(id)) {
+        const side=[0,14].includes(id)
+        content+=rect(-w*.42,-d*.42,w*.84,d*.84,'#ffffff60',.07)
+        content+=rect(-w*.42,-d*.42,w*(side?.2:.84),d*(side?.84:.2),'#ffffffe5',.06)
+      }else if([21,121,120,122,7].includes(id))content+=rect(-w*.32,-d*.3,w*.64,d*.6,'#f4fbf9',.13)
+      else if([163,164,165].includes(id))for(let j=0;j<6;j++)
+        content+='<ellipse transform="rotate('+(j*60)+')" cy="'+d*.21+'" rx="'+w*.115+'" ry="'+d*.25+'" fill="#8da17d"/>'
+      else if(!lamp)content+=rect(-w*.42,-d*.4,w*.84,d*.8,'#ffffff55',.04)
+    }
+    content+='</g>'
+  }
+  const m=.42*size
+  content+=label((l+r)/2,t-m,spec.width+' m')+label(r+m*1.19,(t+b)/2,spec.depth+' m')
+  svg.innerHTML=content
+  const legend=names.map((n,i)=>typeof n.name==='string'?n.name:'房间 '+(i+1)).join('　/　')
+  $('hint').textContent=legend
+  svg.onpointermove=e=>{$('hint').textContent=e.target.closest('g[data-n]')?.textContent||legend}
+  svg.onpointerleave=()=>{$('hint').textContent=legend}
+}
+function verify() {
+  current=null
+  $('export').disabled=true
+  try {
+    const plan=JSON.parse($('draft').value.replace(/^\uFEFF/,''))
+    const result=DreamHouse.compile(plan,lib)
+    level=Math.min(level,result.house.levels.length-1)
+    current={...result,plan}
+    draw()
+    $('errors').textContent=result.warnings.slice(0,15).join('\n')
+    $('status').textContent=result.warnings.length?result.warnings.length+' 条提醒':'结构检查通过'
+    $('status').className=result.warnings.length?'warn':''
+    $('export').disabled=false
+  }catch(e){
+    current=null
+    $('errors').textContent=e.message
+    $('status').textContent='请修改设计稿'
+    $('status').className='fail'
+    $('title').textContent='等待有效设计稿'
+    for(const id of ['meta','map','floors','hint'])$(id).replaceChildren()
+  }
+}
+function setDraft(text) {
+  if(dirty&&!confirm('替换尚未保存的设计稿？'))return
+  $('draft').value=text;level=0;dirty=false;verify()
+}
+function download(name,data) {
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.md')?'text/markdown':'application/json'}))
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+let timer
+$('draft').oninput=()=>{
+  dirty=true;current=null;$('export').disabled=true;$('status').textContent='检查中…'
+  clearTimeout(timer);timer=setTimeout(verify,220)
+}
+$('format').onclick=()=>{
+  try{$('draft').value=pretty(JSON.parse($('draft').value))}catch{}
+  verify()
+}
+$('guide').onclick=()=>download('给其他AI的建房说明.md',card)
+$('export').onclick=()=>{if(current)download('house.json',JSON.stringify(current.house,null,2)+'\n')}
+$('save').onclick=()=>{download('plan.json',$('draft').value);dirty=false}
+$('sample').onchange=e=>{if(e.target.value)setDraft(pretty(samples[e.target.value]));e.target.value=''}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+  const f=e.target.files[0]
+  if(f)try{setDraft(await f.text())}catch{alert('文件读取失败，请粘贴设计稿。')}
+  e.target.value=''
+}
+const table=Object.entries(lib.furniture).map(([id,v])=>[id+'　'+v.name+' · '+v.category,v.size.join(' × ')+' m　'+v.variants.map(t=>t.key+' '+t.name).join(' / ')])
+for(const [type,name] of [['walls','内墙'],['floors','地板'],['facades','外墙']])for(const v of lib[type])
+  table.push([v.name+' · '+name,v.variants.map((t,i)=>v.id+':'+i+' '+t.name).join(' / ')])
+for(const group of Object.values(lib.fixtures))for(const [key,value] of Object.entries(group))
+  table.push([value.title||value,key+(value.width?' · 宽 '+value.width+' m':' · 栏杆')])
+function search(){
+  const q=$('search').value.trim().toLowerCase()
+  const rows=table.filter(row=>row.join(' ').toLowerCase().includes(q))
+  $('rows').innerHTML=rows.map(([a,b])=>'<article><b>'+escape(a)+'</b><small>'+escape(b)+'</small></article>').join('')||'未找到匹配素材'
+  $('rows').scrollTop=0
+}
+$('library').onclick=()=>{search();$('find').showModal();$('search').focus()}
+$('search').oninput=search
+$('close').onclick=()=>$('find').close()
+setDraft(pretty(samples.tide))
+</script>
+</html>

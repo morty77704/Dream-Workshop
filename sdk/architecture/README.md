@@ -1,12 +1,43 @@
-# 房屋创作入门
+# V0.22 通用 AI 房屋建造开发包
 
-编辑器 V0.21 支持 [四套实例](../../README.md)。首次试作可先读 [松影回庭](../../examples/houses/pine/house.json)，复制结构后修改布置。完整生成开发包仍在规划中。
+用 `dream/1` 设计稿生成可在筑梦工坊 V0.21 导入的 version 20 存档。代码与素材索引在本地运行，不需要接入模型 API。仅需本目录与相对路径 `../../catalog/`。不需要编辑器源码或模型文件。
 
-- 顶层 version 为 20，levels 按楼层从低到高排列，active 从 0 开始，roof 保存屋顶配置。
-- 每层的 version 为 15。room 保存轮廓、门窗和栏杆。平面点使用 [x,z]，单位米，俯视示例中向右为正 X，向下为正 Z。多个房间使用 room.rooms。若存在 wallLines，改轮廓时也要同步修改墙线。
-- finishes 保存墙面、地板和外墙。墙面端点有方向，调换顺序会改变装修侧。楼梯与挑空在上层的 links 中定义。
-- items 每行依次为 [家具编号, x, z, 绕Y轴角度, X缩放, Y缩放, Z缩放, 可选款式键]。角度单位为度。按 [家具分类](../../catalog/README.md) 检查尺寸和款式。
+## 给 AI 的输入
 
-例如 `[0,2,3,90,1,1,1,"fern"]` 在 (2,3) 放一张原尺寸的苔绿双人沙发，绕 Y 轴转 90 度。实际使用前检查墙体、楼梯、门前通道和其他家具。
+- [完整语法](guide.md) 和 [素材分类表](../../catalog/index.json)。家具的 size 为 X 宽、Y 高、Z 深，单位米。
+- [午后小间](examples/tea.json) 演示最小单层设计。[潮汐书屋](examples/tide.json) 包含 45° 斜墙、门窗、分区铺地、楼梯、挑空、露台及两层外墙。
+- 请只把生成的 plan.json 当作数据处理。保留设计稿便于下一轮修改。房间名和设计稿名称仅供预览，编辑器存档使用房间序号。
+- 家具同款的原始朝向有差异。草稿中 [编号, X, Z, 角度, 款式, 缩放] 和正式存档里的家具行顺序不同。
 
-提交前核对 JSON 可解析、所有引用都在索引中。有编辑器时请导入、逐层查看并重新导出核对。
+## 命令行和代码接口
+
+从开发包根目录运行，使用 Node.js 18 或更新版本。仅用内置模块，不需要 npm install。
+
+```sh
+node sdk/architecture/dream.cjs find 沙发
+node sdk/architecture/dream.cjs check sdk/architecture/examples/tide.json
+node sdk/architecture/dream.cjs build sdk/architecture/examples/tide.json house.json
+node sdk/architecture/test.cjs
+node sdk/architecture/offline.cjs
+```
+
+build 默认保护已有文件。确需重写时，在末尾加 `--force`。输入错误会返回非零状态，结构检查通过后仍可能有提醒。offline.cjs 将单文件 HTML 和可独立发给 AI 的素材说明写入 dist/，也可指定输出目录。源模板 ui.html 需打包后再使用。
+
+```js
+const {build} = require('./sdk/architecture/dream.cjs')
+const {house, warnings} = build({
+  format: 'dream/1',
+  levels: [{rooms: [{
+    name: '阅读角', rect: [0,0,5,4], doors: [[4,4]], windows: [[2,0]],
+    items: [['双人沙发',0.8,2,0,'fern'], [1,2.1,2,0,'oak']]
+  }]}]
+})
+console.log(warnings)
+require('node:fs').writeFileSync('reading.json', JSON.stringify(house), {flag:'wx'})
+```
+
+## 检查范围
+
+- 检查数据字段、墙段和房间轮廓、同层重叠、门窗与栏杆、楼层高度、材质编号、家具尺寸与款式、楼梯两端和挑空的占地。开发包接受 1–32 层，每层最多 8 间。
+- 家具占地使用旋转后的轴对齐外框。因索引尺寸有舍入误差，贴墙留量取单间 0.031 米、多间 0.101 米。家具互相重叠、门前空间偏小、楼上缺梯等情况给出提醒，允许保留有意的叠放。
+- 平面图表示占地和朝向。检查无法证明动线连通、所有门的开启轨迹、楼板支承、实景美观或任意户型的完整兼容性。最终请在 V0.21 打开 house.json，逐层核对后保存。V0.22 暂不处理反向转换、独立自由墙线和新家具建模。
