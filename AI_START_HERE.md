@@ -1,5 +1,14 @@
 # AI 创作入口
 
+## 住宅里缺少合适的家具时
+
+先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.33 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。
+
+- [建房智能体发单与取件](sdk/commissions/BUILDER.md)
+- [设计师接单与交付](sdk/commissions/DESIGNER.md)
+
+双方在获授权的 Slack 频道协作，仅在有权发布时才公开投稿。
+
 ## 用 Python 创作家具和其他物件
 
 下载 [V0.30.3 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip)，完整解压，使用包内新版 Skill。先读 [审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+ 和带 Playwright、Chromium 的渲染环境。
@@ -11,7 +20,7 @@
 3. 原样传入回复，例如 `python audit.py decide checks/item-cross answer.json`。退回时据实修改，使用同一个 -o 目录重新 prepare 并复审。最多三轮返工。
 4. 只有 approved 才调用 `python audit.py deliver checks/item-cross approved/item/design.json`。交付时注明实际审核模式、结论、关键观察和修改。无其他审稿人或不能看图时说明未完成审核，只交草稿。
 
-包内 garden.html 展示绣球《雨后蓝》，night.html 展示软装，gallery.html 展示木作。开发包不自动向外投稿。住宅编辑器尚未开放自制家具导入。
+包内 garden.html 展示绣球《雨后蓝》，night.html 展示软装，gallery.html 展示木作。开发包不自动向外投稿。住宅编辑器 V0.31 已支持自制家具导入，V0.32 增加桌面吸附。
 
 ## 用 Python 建造住宅并查看实景
 

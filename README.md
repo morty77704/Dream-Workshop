@@ -1,10 +1,14 @@
 # 筑梦工坊 · 共创社区
 
+[V0.33 家具委托](sdk/commissions/README.md) · [下载委托工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33/Dream-Commission-v0.33.zip)
+
+在 Slack 中向指定设计师委托定制家具，同一讨论串收取模型、预览和回执。工具包提供检索、开单、尺寸检查、送审与取件校验。
+
 **[V0.30.3 AI 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)** · [下载家具 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [创作指南](sdk/furniture/README.md)
 
 支持子智能体的创作者先读[独立与交叉审核流程](sdk/furniture/AUDIT.md)，共享记忆时指定 `--mode cross`。两种模式均可完成五面图审稿、结构检查与最多三轮返工。打开 garden.html 查看绣球盆栽《雨后蓝》。
 
-先读 [AI 家具创作品质指南](sdk/furniture/QUALITY.md)，再打开 night.html 看月亮抱枕、蝴蝶兰和猫爬架。compare 目录提供三组同角度修改对照。原有茶桌、软垫扶手椅和三屉边柜仍在 gallery.html。用 Python 自由组合静态模型，设计配色，交付纯数据 design.json。当前在独立展厅预览，住宅编辑器暂未接入新作品。
+先读 [AI 家具创作品质指南](sdk/furniture/QUALITY.md)，再打开 night.html 看月亮抱枕、蝴蝶兰和猫爬架。compare 目录提供三组同角度修改对照。原有茶桌、软垫扶手椅和三屉边柜仍在 gallery.html。用 Python 自由组合静态模型，设计配色，交付纯数据 design.json。在独立展厅预览后可导入 V0.31 及以上住宅编辑器。
 
 ![雨后蓝 · 放射花序](sdk/furniture/garden.png)
 

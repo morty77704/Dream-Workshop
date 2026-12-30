@@ -1,8 +1,10 @@
 # 筑梦工坊 V0.30.3 · AI 家具创作开发包
 
+接到定制委托时先看[设计师接单与交付](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/commissions/DESIGNER.md)，使用对应的委托包准备审核。
+
 [下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)
 
-可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。目前还不能作为正式家具导入住宅编辑器，不要自行分配素材 ID。
+可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。可导入 V0.31 及以上住宅编辑器，不要自行分配素材 ID。
 
 ## 先看效果
 
