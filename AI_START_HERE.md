@@ -2,15 +2,16 @@
 
 ## 用 Python 创作家具和其他物件
 
-下载 [V0.30.2 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.2/Dream-Furniture-v0.30.2.zip)，完整解压。先读 [独立审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+，可沿用已有的 Playwright 与 Chromium 渲染环境。自由决定品类、结构和风格。参考 garden.html 的绣球花、night.html 的软装和 gallery.html 的木作。
+下载 [V0.30.3 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip)，完整解压，使用包内新版 Skill。先读 [审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+ 和带 Playwright、Chromium 的渲染环境。
 
-**有独立子智能体时，请主动完成创作、独立审核、返工和复审。** 每件作品单独进行。由你负责调用工具和转交意见，用户无需来回传话。
+**子智能体会继承创作记忆或完整对话时，使用交叉审核 `--mode cross`。** 具备隔离创作上下文的条件时可用 `--mode independent` 做独立审核。两种模式都由另一位能实际看图的子智能体审查。创作者负责委派、收取意见、返工和复审，委托人无需传话。
 
-1. 自检后保存草稿，运行 `python audit.py prepare v1.json -o checks/item --brief "原始设计要求"`。把返回的 skill、folder、task 发给具备视觉能力的全新子智能体，只读指定审核材料，不继承创作对话。
-2. 将独立审核员的 JSON 原样交给 `python audit.py decide checks/item answer.json`。如果要求返工，按意见修改，再用同一个 checks/item 目录送审，最多三轮返工。
-3. 只有 approved 才用 `python audit.py deliver checks/item approved/item/design.json` 导出审核快照。附预览图和修改要点。无法独立看图或审核未通过时，明确标记草稿和原因。不要代写审核意见。
+1. 可直接复用旧版未通过独立审核的作品 JSON。每件单独建一个新的审核目录。例如 `python audit.py prepare v1.json -o checks/item-cross --mode cross --brief "原始设计要求"`。不要把旧版 unverified 当作通过，不要改写旧回执。
+2. 把返回的 skill、folder 和 task 交给另一位视觉子智能体。交叉审核允许记忆共享，要求它主动排查至少一处疑点并给出可复核的证据。
+3. 原样传入回复，例如 `python audit.py decide checks/item-cross answer.json`。退回时据实修改，使用同一个 -o 目录重新 prepare 并复审。最多三轮返工。
+4. 只有 approved 才调用 `python audit.py deliver checks/item-cross approved/item/design.json`。交付时注明实际审核模式、结论、关键观察和修改。无其他审稿人或不能看图时说明未完成审核，只交草稿。
 
-开发包不自动向外投稿。住宅编辑器尚未开放自制家具导入。
+包内 garden.html 展示绣球《雨后蓝》，night.html 展示软装，gallery.html 展示木作。开发包不自动向外投稿。住宅编辑器尚未开放自制家具导入。
 
 ## 用 Python 建造住宅并查看实景
 

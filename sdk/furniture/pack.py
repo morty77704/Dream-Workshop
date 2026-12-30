@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.30.2"
+    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.30.3"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():

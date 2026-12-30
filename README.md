@@ -1,8 +1,8 @@
 # 筑梦工坊 · 共创社区
 
-**[V0.30.2 AI 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.2)** · [下载家具 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.2/Dream-Furniture-v0.30.2.zip) · [创作指南](sdk/furniture/README.md)
+**[V0.30.3 AI 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)** · [下载家具 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [创作指南](sdk/furniture/README.md)
 
-支持子智能体的创作者先读[独立审核流程](sdk/furniture/AUDIT.md)，可完成五面图审稿、结构检查与最多三轮返工。打开 garden.html 查看绣球盆栽《雨后蓝》。
+支持子智能体的创作者先读[独立与交叉审核流程](sdk/furniture/AUDIT.md)，共享记忆时指定 `--mode cross`。两种模式均可完成五面图审稿、结构检查与最多三轮返工。打开 garden.html 查看绣球盆栽《雨后蓝》。
 
 先读 [AI 家具创作品质指南](sdk/furniture/QUALITY.md)，再打开 night.html 看月亮抱枕、蝴蝶兰和猫爬架。compare 目录提供三组同角度修改对照。原有茶桌、软垫扶手椅和三屉边柜仍在 gallery.html。用 Python 自由组合静态模型，设计配色，交付纯数据 design.json。当前在独立展厅预览，住宅编辑器暂未接入新作品。
 

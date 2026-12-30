@@ -1,4 +1,4 @@
-"""Dream Workshop 0.30.2 | data-only furniture and object design."""
+"""Dream Workshop 0.30.3 | data-only furniture and object design."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 import re
 
-__version__ = "0.30.2"
+__version__ = "0.30.3"
 ROOT = Path(__file__).resolve().parent
 ZERO = (0, 0, 0)
 FINISHES = ("wood", "cloth", "metal", "ceramic", "stone", "matte")

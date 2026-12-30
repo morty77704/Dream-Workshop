@@ -1,6 +1,6 @@
 """Prepare a model for a separate visual reviewer and apply its structured answer.
 
-No model service or credentials. The host provides an independent, vision-capable
+No model service or credentials. The host provides a separate, vision-capable
 agent. A ticket binds evidence to a round, but cannot authenticate a reviewer.
 """
 
@@ -17,6 +17,40 @@ from review import review
 
 VIEWS = ("斜视", "正面", "侧面", "背面", "俯视")
 LIMIT = 3
+MODES = {"independent": "独立审核", "cross": "交叉审核"}
+
+
+def mode_of(req):
+    # V0.30.2 packets had only one policy, with no explicit mode.
+    mode = req.get("mode", "independent")
+    _require(isinstance(mode, str) and mode in MODES, "未知审核模式")
+    return mode
+
+
+def label(req):
+    if not req:
+        return {}
+    mode = mode_of(req)
+    return dict(mode=mode, mode_label=MODES[mode], round=req["round"])
+
+
+def assignment(folder, req):
+    rule = (
+        "本轮为交叉审核。允许继承记忆和创作对话。作为另一个审稿人主动寻找反例，写明 challenge，声明 independent=false。"
+        if mode_of(req) == "cross"
+        else "本轮为独立审核。请使用未继承创作讨论的全新上下文。"
+    )
+    return dict(
+        status="pending",
+        **label(req),
+        folder=str(folder.resolve()),
+        skill=str(SKILL),
+        task=rule
+        + "按所附 SKILL.md 审查该目录的 request.json、review.png 和 design.json，只返回 JSON。",
+        questions=req["questions"],
+    )
+
+
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "skills/dream-art-review/SKILL.md"
 
@@ -82,7 +116,20 @@ def validate(request, result):
     _require(text(result.get("summary")), "缺少审核理由")
     if result["decision"] == "unverified":
         return "unverified"
-    _require(result.get("independent") is True, "缺少独立审核声明")
+    mode = mode_of(request)
+    _require(
+        result.get("mode", "independent" if "mode" not in request else None) == mode,
+        "回执审核模式与送审模式不一致",
+    )
+    _require(result.get("independent") is (mode == "independent"), "审核声明与送审模式不一致")
+    if mode == "cross":
+        check = result.get("challenge")
+        _require(
+            isinstance(check, dict)
+            and check.get("view") in VIEWS
+            and all(text(check.get(field)) for field in ("part", "concern", "evidence")),
+            "交叉审核需要填写 challenge，说明重点检查的视角、部位、疑点和实证",
+        )
     for key, expected in (("views", VIEWS), ("answers", request["questions"])):
         row = result.get(key)
         _require(
@@ -133,6 +180,7 @@ def current(work):
             req["round"] == i and req["parent"] == (previous["ticket"] if previous else None),
             "审核轮次不连续",
         )
+        _require(not previous or mode_of(previous) == mode_of(req), "复审模式与初审不一致")
         if not (folder / "verdict.json").exists():
             return "pending", folder, req, None
         result = read_json(folder / "verdict.json")
@@ -142,10 +190,14 @@ def current(work):
         previous = dict(req, fixes=result["fixes"])
 
 
-def prepare(source, work, brief=None):
+def prepare(source, work, brief=None, *, mode=None):
     state, folder, prev, _ = current(work)
     _require(state == "new", f"当前状态 {state}，请先查看 {folder}")
+    if mode is None:
+        mode = mode_of(prev) if prev else "independent"
+    _require(isinstance(mode, str) and mode in MODES, "审核模式请选择 independent 或 cross")
     if prev:
+        _require(mode == mode_of(prev), "同一任务必须沿用初审模式")
         _require(brief is None or brief == prev["brief"], "同一任务沿用原始要求")
         brief = prev["brief"]
     _require(text(brief), "首次送审请提供原始设计要求 --brief")
@@ -173,6 +225,7 @@ def prepare(source, work, brief=None):
             for i, f in enumerate(prev["fixes"]):
                 questions[f"prior{i}"] = f"复核上轮 {f['view']} · {f['part']} · {f['problem']}"
         req = dict(
+            mode=mode,
             submission=uuid.uuid4().hex,
             round=prev["round"] + 1 if prev else 0,
             parent=prev["ticket"] if prev else None,
@@ -190,13 +243,7 @@ def prepare(source, work, brief=None):
     finally:
         if stage.exists():
             shutil.rmtree(stage)
-    return dict(
-        status="pending",
-        folder=str(folder.resolve()),
-        skill=str(SKILL),
-        task="请在全新上下文中按所附 SKILL.md 审查该目录的 request.json、review.png 和 design.json，只返回 JSON。",
-        questions=questions,
-    )
+    return assignment(folder, req)
 
 
 def decide(work, result):
@@ -206,22 +253,25 @@ def decide(work, result):
     if state != "unverified":
         _save(folder / "verdict.json", encoded(result))
     return dict(
-        status=state, round=req["round"], summary=result["summary"], fixes=result.get("fixes", [])
+        status=state, **label(req), summary=result["summary"], fixes=result.get("fixes", [])
     )
 
 
-def deliver(work, output):
+def deliver(work, output, *, with_details=False):
     state, folder, req, _ = current(work)
     _require(state == "approved", f"审核未通过，当前状态 {state}")
     raw = (folder / "design.json").read_bytes()
     _require(digest(raw) == req["files"]["design.json"], "模型已变化")
-    return _save(output, raw)
+    path = _save(output, raw)
+    if with_details:
+        return dict(delivered=str(path), status=state, **label(req), ticket=req["ticket"])
+    return path
 
 
-def run(source, work, brief, reviewer, revise):
+def run(source, work, brief, reviewer, revise, *, mode=None):
     """Optional host bridge. reviewer(packet) -> dict, revise(packet,verdict) -> JSON path."""
     while True:
-        task = prepare(source, work, brief)
+        task = prepare(source, work, brief, mode=mode)
         result = reviewer(task)
         outcome = decide(work, result)
         if outcome["status"] != "revise":
@@ -231,11 +281,16 @@ def run(source, work, brief, reviewer, revise):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="独立审核与返工，最多三轮修改")
+    parser = argparse.ArgumentParser(description="独立审核、交叉审核与返工，最多三轮修改")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("source")
     p.add_argument("--brief")
+    p.add_argument(
+        "--mode",
+        choices=tuple(MODES),
+        help="首次默认 independent，继承创作记忆请选择 cross。复审沿用初审模式",
+    )
     p.add_argument("-o", "--work", required=True)
     p = sub.add_parser("decide")
     p.add_argument("work")
@@ -248,7 +303,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.cmd == "prepare":
-            out = prepare(args.source, args.work, args.brief)
+            out = prepare(args.source, args.work, args.brief, mode=args.mode)
         elif args.cmd == "decide":
             out = decide(
                 args.work,
@@ -259,13 +314,18 @@ if __name__ == "__main__":
                 ),
             )
         elif args.cmd == "deliver":
-            out = dict(delivered=str(deliver(args.work, args.output)))
+            out = deliver(args.work, args.output, with_details=True)
         else:
             state, folder, req, result = current(args.work)
-            out = dict(
-                status="revise" if state == "new" and req else state,
-                folder=str(folder),
-                fixes=(result or req or {}).get("fixes", []),
+            out = (
+                assignment(folder, req)
+                if state == "pending"
+                else dict(
+                    **label(req),
+                    status="revise" if state == "new" and req else state,
+                    folder=str(folder),
+                    fixes=(result or req or {}).get("fixes", []),
+                )
             )
         print(encoded(out).decode().strip())
     except (KeyError, ValueError, RuntimeError, OSError) as e:

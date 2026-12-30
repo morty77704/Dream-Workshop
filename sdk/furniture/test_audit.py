@@ -26,10 +26,17 @@ def pretend_review(models, folder, *, png, contacts):
 
 
 def answer(req, decision="pass"):
+    mode = audit.mode_of(req)
     return dict(
+        mode=mode,
         ticket=req["ticket"],
         decision=decision,
-        independent=True,
+        independent=mode == "independent",
+        **(
+            {"challenge": dict(view="侧面", part="灯罩", concern="间距", evidence="模拟侧面检查")}
+            if mode == "cross"
+            else {}
+        ),
         summary="模拟回执",
         views={v: "模拟观察" + v for v in audit.VIEWS},
         answers={k: "模拟回复" for k in req["questions"]},
@@ -75,6 +82,81 @@ class Workflow(unittest.TestCase):
         self.assertFalse(self.out.exists())
         self.assertEqual(audit.current(self.work)[0], "pending")
 
+    def test_cross_review(self):
+        job = audit.prepare(self.draft, self.work, "儿童台灯", mode="cross")
+        self.assertEqual(job["mode_label"], "交叉审核")
+        req = audit.packet(Path(job["folder"]))
+        self.assertEqual(req["mode"], "cross")
+        base = answer(req, "revise")
+        for change in [
+            dict(mode="independent"),
+            dict(independent=True),
+            dict(independent=0),
+            dict(challenge={}),
+            dict(challenge=dict(view="侧面")),
+            dict(answers={}),
+        ]:
+            with self.assertRaises(ValueError):
+                audit.decide(self.work, {**base, **change})
+        self.assertEqual(audit.decide(self.work, base)["status"], "revise")
+        fixed = make_lamp(0.105).export(self.t / "fixed.json")
+        with self.assertRaises(ValueError):
+            audit.prepare(fixed, self.work, mode="independent")
+        task = audit.prepare(fixed, self.work)
+        self.assertEqual((task["mode"], task["round"]), ("cross", 1))
+        req = audit.packet(Path(task["folder"]))
+        self.assertIn("prior0", req["questions"])
+        with self.assertRaises(ValueError):
+            audit.decide(self.work, base)
+        done = audit.decide(self.work, answer(req))
+        self.assertEqual((done["status"], done["mode_label"]), ("approved", "交叉审核"))
+        info = audit.deliver(self.work, self.out, with_details=True)
+        self.assertEqual(
+            (info["mode"], info["mode_label"], info["round"]), ("cross", "交叉审核", 1)
+        )
+        self.assertEqual(Furniture.load(self.out).data, Furniture.load(fixed).data)
+
+    def test_unverified_cross(self):
+        task = audit.prepare(self.draft, self.work, "台灯", mode="cross")
+        req = audit.packet(Path(task["folder"]))
+        result = audit.decide(
+            self.work, dict(ticket=req["ticket"], decision="unverified", summary="无法看图")
+        )
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["mode"], "cross")
+        with self.assertRaises(ValueError):
+            audit.deliver(self.work, self.out)
+
+    def test_default_never_downgrades(self):
+        with self.assertRaises(ValueError):
+            audit.prepare(self.draft, self.work, "台灯", mode="other")
+        req = self.start()
+        self.assertEqual(req["mode"], "independent")
+        with self.assertRaises(ValueError):
+            audit.decide(self.work, answer({**req, "mode": "cross"}))
+        for key in ["mode", "independent"]:
+            result = answer(req)
+            del result[key]
+            with self.assertRaises(ValueError):
+                audit.decide(self.work, result)
+        audit.decide(self.work, answer(req))
+        self.assertEqual(
+            audit.deliver(self.work, self.out, with_details=True)["mode_label"], "独立审核"
+        )
+
+    def test_legacy_independent(self):
+        req = self.start()
+        req.pop("mode")
+        req.pop("ticket")
+        req["ticket"] = audit.digest(audit.encoded(req))
+        (self.work / "r0/request.json").write_bytes(audit.encoded(req))
+        result = answer(req)
+        del result["mode"]
+        with self.assertRaises(ValueError):
+            audit.decide(self.work, {**result, "independent": False})
+        self.assertEqual(audit.decide(self.work, result)["mode"], "independent")
+        self.assertEqual(audit.deliver(self.work, self.out), self.out)
+
     def test_cross_submission(self):
         original = self.start()
         other = self.t / "other"
@@ -108,6 +190,14 @@ class Workflow(unittest.TestCase):
             audit.deliver(self.work, self.out)
 
     def test_bound(self):
+        self.bound_mode = "independent"
+        self.check_limit()
+
+    def test_cross_bound(self):
+        self.bound_mode = "cross"
+        self.check_limit()
+
+    def check_limit(self):
         rounds = []
 
         def reviewer(task):
@@ -118,7 +208,8 @@ class Workflow(unittest.TestCase):
         def revise(task, result):
             return make_lamp(0.151 - 0.01 * len(rounds)).export(self.t / f"rev{len(rounds)}.json")
 
-        result = audit.run(self.draft, self.work, "做台灯", reviewer, revise)
+        result = audit.run(self.draft, self.work, "做台灯", reviewer, revise, mode=self.bound_mode)
+        self.assertEqual(result["mode"], self.bound_mode)
         self.assertEqual(rounds, [0, 1, 2, 3])
         self.assertEqual(result["status"], "exhausted")
         with self.assertRaises(ValueError):

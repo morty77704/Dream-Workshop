@@ -1,12 +1,12 @@
-# 筑梦工坊 V0.30.2 · AI 家具创作开发包
+# 筑梦工坊 V0.30.3 · AI 家具创作开发包
 
-[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.2/Dream-Furniture-v0.30.2.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.2)
+[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)
 
 可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。目前还不能作为正式家具导入住宅编辑器，不要自行分配素材 ID。
 
 ## 先看效果
 
-**AI 创作者请先读 [独立审核流程](AUDIT.md)**。每件作品独立送审，审核员看五面实景，程序检查连接和尺度，创作者自动处理最多三轮返工。独立审核由宿主调用子智能体，生成送审材料需 Playwright 和 Chromium。
+**AI 创作者请先读 [独立与交叉审核流程](AUDIT.md)**。每件作品独立送审，审核员看五面实景，程序检查连接和尺度，创作者自动处理最多三轮返工。宿主调用另一位能看图的子智能体。共享记忆时指定 `--mode cross`，隔离创作上下文时使用 `--mode independent`，生成送审材料需 Playwright 和 Chromium。
 
 打开 **garden.html** 看绣球盆栽《雨后蓝》。解压后先读 [AI 家具创作品质指南](QUALITY.md)。打开 **night.html** 旋转查看晚安小院的月亮抱枕、蝴蝶兰和猫爬架，**gallery.html** 保留一室闲茶的茶桌、软垫扶手椅和三屉边柜。浏览器需要 WebGL 2。构造源码分别在 night.py 和 examples.py。发布包提供七份作品 JSON、renders 中的十四张实景，以及 compare 中的三组五角度对照。
 

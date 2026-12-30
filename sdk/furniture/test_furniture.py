@@ -191,7 +191,7 @@ class Objects(unittest.TestCase):
         m = lamp()
         m.data["name"] = "</script><script>BAD_REQUEST</script>"
         html = m.preview(self.t / "preview.html").read_text("utf8")
-        self.assertIn("V0.30.2</span>", html)
+        self.assertIn("V0.30.3</span>", html)
         self.assertNotIn("BAD_REQUEST", html)
         self.assertNotIn("__DATA__", html)
         self.assertNotIn("/*VIEWER*/", html)
