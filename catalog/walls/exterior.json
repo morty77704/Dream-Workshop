@@ -1,0 +1,437 @@
+[
+  {
+    "id": "lime",
+    "name": "矿物灰泥",
+    "category": "涂料",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  },
+  {
+    "id": "redbrick",
+    "name": "手砌红砖",
+    "category": "砖墙",
+    "variants": [
+      {
+        "name": "陶砖红",
+        "color": "#a9533c"
+      },
+      {
+        "name": "古堡褐",
+        "color": "#815446"
+      },
+      {
+        "name": "烟熏灰",
+        "color": "#727375"
+      },
+      {
+        "name": "白垩砖",
+        "color": "#e8dfcd"
+      },
+      {
+        "name": "砂岩黄",
+        "color": "#c69267"
+      }
+    ]
+  },
+  {
+    "id": "rubble",
+    "name": "乡野毛石",
+    "category": "石材",
+    "variants": [
+      {
+        "name": "云灰",
+        "color": "#9c9b93"
+      },
+      {
+        "name": "蜂蜜砂",
+        "color": "#c49e72"
+      },
+      {
+        "name": "雪白",
+        "color": "#e4ddcd"
+      },
+      {
+        "name": "深岩",
+        "color": "#646465"
+      }
+    ]
+  },
+  {
+    "id": "lap",
+    "name": "横向挂板",
+    "category": "木材",
+    "variants": [
+      {
+        "name": "蜜橡木",
+        "color": "#ba8452"
+      },
+      {
+        "name": "白栎",
+        "color": "#e1d3b7"
+      },
+      {
+        "name": "胡桃木",
+        "color": "#79513a"
+      },
+      {
+        "name": "炭黑",
+        "color": "#484842"
+      },
+      {
+        "name": "桉树绿",
+        "color": "#6a897c"
+      }
+    ]
+  },
+  {
+    "id": "cast",
+    "name": "清水混凝土",
+    "category": "现代",
+    "variants": [
+      {
+        "name": "清水灰",
+        "color": "#b1b0a8"
+      },
+      {
+        "name": "雾白",
+        "color": "#e2e2da"
+      },
+      {
+        "name": "墨青",
+        "color": "#48666a"
+      },
+      {
+        "name": "铅灰",
+        "color": "#444c55"
+      }
+    ]
+  },
+  {
+    "id": "hill",
+    "name": "山居石裙",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  },
+  {
+    "id": "coast",
+    "name": "海岸木屋",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  },
+  {
+    "id": "sunny",
+    "name": "暖杏砖裙",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  },
+  {
+    "id": "manor",
+    "name": "庄园石墙",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "云灰",
+        "color": "#9c9b93"
+      },
+      {
+        "name": "蜂蜜砂",
+        "color": "#c49e72"
+      },
+      {
+        "name": "雪白",
+        "color": "#e4ddcd"
+      },
+      {
+        "name": "深岩",
+        "color": "#646465"
+      }
+    ]
+  },
+  {
+    "id": "lodge",
+    "name": "深木黑边",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "蜜橡木",
+        "color": "#ba8452"
+      },
+      {
+        "name": "白栎",
+        "color": "#e1d3b7"
+      },
+      {
+        "name": "胡桃木",
+        "color": "#79513a"
+      },
+      {
+        "name": "炭黑",
+        "color": "#484842"
+      },
+      {
+        "name": "桉树绿",
+        "color": "#6a897c"
+      }
+    ]
+  },
+  {
+    "id": "smooth",
+    "name": "细砂漆",
+    "category": "涂料",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  },
+  {
+    "id": "longbrick",
+    "name": "细长面砖",
+    "category": "砖墙",
+    "variants": [
+      {
+        "name": "陶砖红",
+        "color": "#a9533c"
+      },
+      {
+        "name": "古堡褐",
+        "color": "#815446"
+      },
+      {
+        "name": "烟熏灰",
+        "color": "#727375"
+      },
+      {
+        "name": "白垩砖",
+        "color": "#e8dfcd"
+      },
+      {
+        "name": "砂岩黄",
+        "color": "#c69267"
+      }
+    ]
+  },
+  {
+    "id": "ashlar",
+    "name": "切面石灰岩",
+    "category": "石材",
+    "variants": [
+      {
+        "name": "云灰",
+        "color": "#9c9b93"
+      },
+      {
+        "name": "蜂蜜砂",
+        "color": "#c49e72"
+      },
+      {
+        "name": "雪白",
+        "color": "#e4ddcd"
+      },
+      {
+        "name": "深岩",
+        "color": "#646465"
+      }
+    ]
+  },
+  {
+    "id": "cedar",
+    "name": "竖向杉板",
+    "category": "木材",
+    "variants": [
+      {
+        "name": "蜜橡木",
+        "color": "#ba8452"
+      },
+      {
+        "name": "白栎",
+        "color": "#e1d3b7"
+      },
+      {
+        "name": "胡桃木",
+        "color": "#79513a"
+      },
+      {
+        "name": "炭黑",
+        "color": "#484842"
+      },
+      {
+        "name": "桉树绿",
+        "color": "#6a897c"
+      }
+    ]
+  },
+  {
+    "id": "panel",
+    "name": "金属立板",
+    "category": "现代",
+    "variants": [
+      {
+        "name": "清水灰",
+        "color": "#b1b0a8"
+      },
+      {
+        "name": "雾白",
+        "color": "#e2e2da"
+      },
+      {
+        "name": "墨青",
+        "color": "#48666a"
+      },
+      {
+        "name": "铅灰",
+        "color": "#444c55"
+      }
+    ]
+  },
+  {
+    "id": "slab",
+    "name": "大板岩材",
+    "category": "现代",
+    "variants": [
+      {
+        "name": "清水灰",
+        "color": "#b1b0a8"
+      },
+      {
+        "name": "雾白",
+        "color": "#e2e2da"
+      },
+      {
+        "name": "墨青",
+        "color": "#48666a"
+      },
+      {
+        "name": "铅灰",
+        "color": "#444c55"
+      }
+    ]
+  },
+  {
+    "id": "bare",
+    "name": "原墙",
+    "category": "涂料",
+    "variants": [
+      {
+        "name": "象牙白",
+        "color": "#f4eddc"
+      },
+      {
+        "name": "暖杏",
+        "color": "#e8bd8d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#92a490"
+      },
+      {
+        "name": "雾蓝",
+        "color": "#8ca9bc"
+      },
+      {
+        "name": "石灰灰",
+        "color": "#bbb9b1"
+      }
+    ]
+  }
+]

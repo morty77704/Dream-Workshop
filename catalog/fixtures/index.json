@@ -1,0 +1,36 @@
+{
+  "doors": {
+    "oak": {
+      "title": "橡木门",
+      "width": 1
+    },
+    "passage": {
+      "title": "方形门洞",
+      "width": 1.4
+    }
+  },
+  "windows": {
+    "classic": {
+      "title": "暖木格窗",
+      "width": 2.24,
+      "sill": 0.86,
+      "height": 1.64
+    },
+    "small": {
+      "title": "双扇窗",
+      "width": 1.4,
+      "sill": 1,
+      "height": 1.3
+    },
+    "tall": {
+      "title": "落地窗",
+      "width": 1.8,
+      "sill": 0.18,
+      "height": 2.32
+    }
+  },
+  "railings": {
+    "oak": "暖木栏杆",
+    "iron": "铁艺栏杆"
+  }
+}

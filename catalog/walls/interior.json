@@ -1,0 +1,244 @@
+[
+  {
+    "id": "paint",
+    "type": "wall",
+    "name": "纯色乳胶漆",
+    "variants": [
+      {
+        "name": "云朵白",
+        "color": "#f4eddf"
+      },
+      {
+        "name": "杏仁奶",
+        "color": "#ebd5b8"
+      },
+      {
+        "name": "灰豆绿",
+        "color": "#b9c6ad"
+      },
+      {
+        "name": "雾凇蓝",
+        "color": "#b3c5ce"
+      },
+      {
+        "name": "干燥玫瑰",
+        "color": "#d9b3ac"
+      },
+      {
+        "name": "午夜青",
+        "color": "#405f60"
+      }
+    ]
+  },
+  {
+    "id": "panel",
+    "type": "wall",
+    "name": "法式护墙板",
+    "variants": [
+      {
+        "name": "香槟米",
+        "color": "#ead8bd"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#c1cbb4"
+      },
+      {
+        "name": "瓷雾蓝",
+        "color": "#bdced5"
+      },
+      {
+        "name": "藕粉绸",
+        "color": "#e3c4bd"
+      },
+      {
+        "name": "孔雀绿",
+        "color": "#466a63"
+      }
+    ]
+  },
+  {
+    "id": "stripe",
+    "type": "wall",
+    "name": "条纹半墙板",
+    "variants": [
+      {
+        "name": "海盐蓝",
+        "color": "#98b2c2"
+      },
+      {
+        "name": "野蔷薇",
+        "color": "#d4a29d"
+      },
+      {
+        "name": "鼠尾草",
+        "color": "#a0ad92"
+      },
+      {
+        "name": "麦芽金",
+        "color": "#d4b789"
+      }
+    ]
+  },
+  {
+    "id": "fan",
+    "type": "wall",
+    "name": "鎏金扇纹壁纸",
+    "variants": [
+      {
+        "name": "翡翠绿",
+        "color": "#235151"
+      },
+      {
+        "name": "靛青夜",
+        "color": "#293956"
+      },
+      {
+        "name": "波尔多",
+        "color": "#6e3845"
+      },
+      {
+        "name": "白茶金",
+        "color": "#e3d3b9"
+      }
+    ]
+  },
+  {
+    "id": "lime",
+    "type": "wall",
+    "name": "手抹灰泥",
+    "variants": [
+      {
+        "name": "杏陶",
+        "color": "#c9896f"
+      },
+      {
+        "name": "石灰白",
+        "color": "#e4dac8"
+      },
+      {
+        "name": "雨燕灰",
+        "color": "#a5aaa5"
+      },
+      {
+        "name": "橄榄叶",
+        "color": "#858e72"
+      }
+    ]
+  },
+  {
+    "id": "bower",
+    "type": "wall",
+    "name": "花枝半墙板",
+    "variants": [
+      {
+        "name": "月桂霜",
+        "color": "#e4e4ce"
+      },
+      {
+        "name": "蔷薇粉",
+        "color": "#ebd5c9"
+      },
+      {
+        "name": "雾蓝灰",
+        "color": "#d6e1e4"
+      },
+      {
+        "name": "香草黄",
+        "color": "#f2e2ba"
+      }
+    ]
+  },
+  {
+    "id": "floral",
+    "type": "wall",
+    "name": "复古碎花壁纸",
+    "variants": [
+      {
+        "name": "茶玫瑰",
+        "color": "#f0e1c9"
+      },
+      {
+        "name": "湖畔蓝",
+        "color": "#d7e4df"
+      },
+      {
+        "name": "绿野铃兰",
+        "color": "#456354"
+      },
+      {
+        "name": "夜蔷薇",
+        "color": "#364458"
+      }
+    ]
+  },
+  {
+    "id": "wood",
+    "type": "wall",
+    "name": "现代木饰面",
+    "variants": [
+      {
+        "name": "白蜡木",
+        "color": "#c89d6e"
+      },
+      {
+        "name": "蜜糖橡木",
+        "color": "#b87c4a"
+      },
+      {
+        "name": "烟熏木",
+        "color": "#77503c"
+      },
+      {
+        "name": "灰梣木",
+        "color": "#aba190"
+      }
+    ]
+  },
+  {
+    "id": "brick",
+    "type": "wall",
+    "name": "复古红砖",
+    "variants": [
+      {
+        "name": "窑烧陶红",
+        "color": "#b96c50"
+      },
+      {
+        "name": "麦芽砖",
+        "color": "#ce966e"
+      },
+      {
+        "name": "白垩砖",
+        "color": "#e0d3bd"
+      },
+      {
+        "name": "烟灰砖",
+        "color": "#86766e"
+      }
+    ]
+  },
+  {
+    "id": "tile",
+    "type": "wall",
+    "name": "釉面小方砖",
+    "variants": [
+      {
+        "name": "玉瓷白",
+        "color": "#eee9da"
+      },
+      {
+        "name": "薄荷青",
+        "color": "#a3c4b5"
+      },
+      {
+        "name": "海湾蓝",
+        "color": "#7395a4"
+      },
+      {
+        "name": "蜜桃釉",
+        "color": "#e6b3a0"
+      }
+    ]
+  }
+]

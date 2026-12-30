@@ -1,0 +1,41 @@
+{
+  "editor": "0.21",
+  "furniture": {
+    "客厅": {
+      "file": "furniture/living.json",
+      "count": 20
+    },
+    "卧室": {
+      "file": "furniture/bedroom.json",
+      "count": 14
+    },
+    "书房": {
+      "file": "furniture/study.json",
+      "count": 8
+    },
+    "餐厨": {
+      "file": "furniture/kitchen.json",
+      "count": 15
+    },
+    "休闲": {
+      "file": "furniture/leisure.json",
+      "count": 7
+    },
+    "玄关": {
+      "file": "furniture/entry.json",
+      "count": 6
+    },
+    "卫浴": {
+      "file": "furniture/bath.json",
+      "count": 8
+    },
+    "装饰": {
+      "file": "furniture/decor.json",
+      "count": 9
+    }
+  },
+  "walls": "walls/interior.json",
+  "facades": "walls/exterior.json",
+  "floors": "floors/index.json",
+  "fixtures": "fixtures/index.json"
+}

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "oak",
+    "type": "floor",
+    "name": "自然橡木直铺",
+    "variants": [
+      {
+        "name": "蜂蜜橡木",
+        "color": "#c99765"
+      },
+      {
+        "name": "白橡木",
+        "color": "#dfbc8e"
+      },
+      {
+        "name": "琥珀木",
+        "color": "#b57c46"
+      },
+      {
+        "name": "亚麻橡木",
+        "color": "#c5af93"
+      }
+    ]
+  },
+  {
+    "id": "herringbone",
+    "type": "floor",
+    "name": "木纹人字拼",
+    "variants": [
+      {
+        "name": "干邑棕",
+        "color": "#b77c4b"
+      },
+      {
+        "name": "黄油木",
+        "color": "#d6ad7b"
+      },
+      {
+        "name": "榛果褐",
+        "color": "#936043"
+      },
+      {
+        "name": "珍珠灰",
+        "color": "#bba998"
+      }
+    ]
+  },
+  {
+    "id": "basket",
+    "type": "floor",
+    "name": "方格拼木",
+    "variants": [
+      {
+        "name": "榛子糖",
+        "color": "#b68155"
+      },
+      {
+        "name": "枫糖浆",
+        "color": "#cc985e"
+      },
+      {
+        "name": "雪松灰",
+        "color": "#b6a28d"
+      },
+      {
+        "name": "深茶褐",
+        "color": "#805339"
+      }
+    ]
+  },
+  {
+    "id": "octagon",
+    "type": "floor",
+    "name": "八角嵌花砖",
+    "variants": [
+      {
+        "name": "墨绿嵌玉",
+        "color": "#ece3cf"
+      },
+      {
+        "name": "黑白瓷",
+        "color": "#f5f2ea"
+      },
+      {
+        "name": "陶土金",
+        "color": "#b76f54"
+      },
+      {
+        "name": "青雾灰",
+        "color": "#a8b7b4"
+      }
+    ]
+  },
+  {
+    "id": "rosette",
+    "type": "floor",
+    "name": "南法花砖",
+    "variants": [
+      {
+        "name": "靛蓝花",
+        "color": "#416381"
+      },
+      {
+        "name": "香橙花",
+        "color": "#b46a45"
+      },
+      {
+        "name": "迷迭香",
+        "color": "#628576"
+      },
+      {
+        "name": "烟墨灰",
+        "color": "#515659"
+      }
+    ]
+  },
+  {
+    "id": "rush",
+    "type": "floor",
+    "name": "蔺草编席",
+    "variants": [
+      {
+        "name": "新竹青",
+        "color": "#b6bb82"
+      },
+      {
+        "name": "浅麦黄",
+        "color": "#c9b781"
+      },
+      {
+        "name": "榻榻灰",
+        "color": "#a8a98e"
+      },
+      {
+        "name": "焦糖棕",
+        "color": "#b29468"
+      }
+    ]
+  },
+  {
+    "id": "walnut",
+    "type": "floor",
+    "name": "深色胡桃木",
+    "variants": [
+      {
+        "name": "可可胡桃",
+        "color": "#774733"
+      },
+      {
+        "name": "咖啡黑棕",
+        "color": "#50362c"
+      },
+      {
+        "name": "栗壳红",
+        "color": "#975941"
+      },
+      {
+        "name": "烟褐木",
+        "color": "#816352"
+      }
+    ]
+  },
+  {
+    "id": "marble",
+    "type": "floor",
+    "name": "奶油色大理石",
+    "variants": [
+      {
+        "name": "奶油金",
+        "color": "#eee3ca"
+      },
+      {
+        "name": "雪山白",
+        "color": "#f2efea"
+      },
+      {
+        "name": "烟霞粉",
+        "color": "#e7cfc3"
+      },
+      {
+        "name": "翡翠灰",
+        "color": "#b8c9bf"
+      }
+    ]
+  },
+  {
+    "id": "checker",
+    "type": "floor",
+    "name": "黑白棋盘格",
+    "variants": [
+      {
+        "name": "黑白石",
+        "color": "#ece7da"
+      },
+      {
+        "name": "抹茶奶白",
+        "color": "#f3e7cd"
+      },
+      {
+        "name": "太妃糖",
+        "color": "#f1dec3"
+      },
+      {
+        "name": "午夜蓝",
+        "color": "#e4e5df"
+      }
+    ]
+  },
+  {
+    "id": "terrazzo",
+    "type": "floor",
+    "name": "水磨石",
+    "variants": [
+      {
+        "name": "杏仁糖",
+        "color": "#e8d8c5"
+      },
+      {
+        "name": "雨后青",
+        "color": "#cbdad1"
+      },
+      {
+        "name": "桃花沙",
+        "color": "#dfbcb0"
+      },
+      {
+        "name": "玄武灰",
+        "color": "#505963"
+      }
+    ]
+  }
+]
