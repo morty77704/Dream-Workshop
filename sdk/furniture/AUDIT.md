@@ -76,3 +76,7 @@ python audit.py deliver checks/tower approved/cat-tower/design.json
 - 复用展厅渲染网格，按三角面接近或相交的情况分组，约 1.5 毫米容差。即使花朵内部彼此相连，整簇悬空也会列出。request.json 中 groups 的坐标以米计，ids 从 0 起，size_cm 以厘米计。尺寸按常见类别给出提示，大型艺术作品可说明用途。
 - 这是形态审查。近距离但未接触、完全内嵌、空心或过薄部件可能产生误差。相交也可能意味着穿模。审核员应结合图片和数据逐项作答，允许合理的独立落地组、壁挂或幻想造型。未做物理承重检验。
 - 审核结果绑定本轮快照和图片。五个视角漏答、问题漏答、回执串版和通过后换稿均无法按正常流程交付。程序不能验证另一端的真实身份，也不保证审美判断正确。原有 Furniture.export 仍可用于保存草稿，正式审核使用 audit.py deliver。
+
+## 正式收录独立作品
+
+保留完整审核工作目录，包括每轮的 request.json、design.json、review.png 和 verdict.json。在 [Dream-Furniture](https://github.com/morty77704/Dream-Furniture) 内运行入库工具，使用委托包作为 --sdk，独立作品用 `--audit 审核根目录`。只交导出的 JSON 或单个 verdict.json 无法入库。工作目录留在本地，勿提交私有审核材料。

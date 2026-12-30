@@ -1,4 +1,4 @@
-"""V0.33.1 | Local, data-only handoff between builders and furniture designers.
+"""V0.34.1 | Local, data-only handoff between builders and furniture designers.
 The host's Slack tools send messages. This module has no tokens or network calls.
 """
 import argparse

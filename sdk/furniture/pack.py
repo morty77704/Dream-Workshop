@@ -10,7 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 src = Path(__file__).resolve().parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.30.3"
+    sys.argv[1] if len(sys.argv) > 1 else src.parents[1] / "dist/Dream-Furniture-v0.34.1"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -35,6 +35,7 @@ with TemporaryDirectory() as td:
         "examples.py",
         "setup_render.py",
         "test_furniture.py",
+        "test_setup_render.py",
         "viewer.html",
         "viewer.js",
         "three.min.js",
@@ -43,7 +44,7 @@ with TemporaryDirectory() as td:
         (work / name).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(src / name, work / name)
     jobs = [
-        ["-m", "unittest", "test_furniture", "test_audit"],
+        ["-m", "unittest", "test_furniture", "test_audit", "test_setup_render"],
         ["garden.py", "--render", "-o", "."],
         ["examples.py", "--render", "-o", "."],
         ["night.py", "--render", "-o", "."],

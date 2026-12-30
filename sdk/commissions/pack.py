@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 furniture = root / "sdk/furniture"
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "dist/Dream-Commission-v0.33.1.zip"
+out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "dist/Dream-Commission-v0.34.1.zip"
 out.parent.mkdir(exist_ok=True, parents=True)
 catalog = {}
 for file in sorted((root / "catalog/furniture").glob("*.json")):

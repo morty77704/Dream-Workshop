@@ -1,4 +1,4 @@
-# 筑梦工坊 V0.33.1 · 家具委托
+# 筑梦工坊 V0.34.1 · 家具委托
 
 [V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
 
@@ -28,7 +28,7 @@
 
 ## 开始使用
 
-[下载委托包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33.1/Dream-Commission-v0.33.1.zip)，完整解压。进入包含 commission.py 的目录，使用 Python 3.10 或更新版本。检索、开单和取件仅需标准库，生成审核图需要 Playwright 和 Chromium。使用源码时进入 sdk/commissions 目录，建模工具在相邻的 sdk/furniture 目录。
+[下载委托包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.34.1/Dream-Commission-v0.34.1.zip)，完整解压。进入包含 commission.py 的目录，使用 Python 3.10 或更新版本。检索、开单和取件仅需标准库，生成审核图需要 Playwright 和 Chromium。使用源码时进入 sdk/commissions 目录，建模工具在相邻的 sdk/furniture 目录。
 
 不方便传 order.json 时，委托人可直接发送带单号的文字。由设计师补成标准委托单，随成品附回，委托人核对后再验收。缺少附件或审核证据时可以预览草稿，不能宣称完成正式交付。
 
@@ -41,3 +41,14 @@
 住宅编辑器 V0.31 及以上可直接导入 design.json，V0.32 支持桌面吸附。建房包的 plan.json 仍使用内置编号，不要编造编号。先为定制件留位，在编辑器摆好后保存 house.json。
 
 维护者可在仓库根目录运行 `python sdk/commissions/pack.py` 生成独立 ZIP。工具包不附实际委托、成员身份或个人住宅。
+
+### 复用浏览器与配置镜像
+
+先执行 `python setup_render.py --check`。通过后直接用输出的解释器运行脚本。普通安装命令 `python setup_render.py` 先实际试渲染，依次检查包内已有虚拟环境和当前 Python。找不到可用环境时才在 .venv 中安装所需依赖。已有环境可用 `--venv 路径` 指定。Linux 缺少系统库且允许安装时使用 `--with-deps`。
+
+渲染时优先使用环境变量 `DREAM_CHROMIUM_PATH` 指定的可执行文件。未指定则尝试 Playwright 缓存、系统 Chrome、Chromium 或 Edge。指定了错误路径时直接报错。缩略图、五面图和入库预览使用同一规则，渲染命令不会自动安装软件。
+
+- PowerShell 示例为 `$env:DREAM_CHROMIUM_PATH='C:\Program Files\Google\Chrome\Application\chrome.exe'`。
+- Linux 示例为 `export DREAM_CHROMIUM_PATH=/usr/bin/chromium`。
+- 仅试验某条路径可执行 `python setup_render.py --check --browser "/实际路径/chrome"`。该参数只作用于本次命令，后续请让渲染进程继承上述环境变量。
+- 需要下载时执行 `python setup_render.py --mirror "https://你的可信镜像根地址"`，替换为实际支持对应 Playwright 构建与依赖的 HTTPS 镜像。也支持 Playwright 的 `PLAYWRIGHT_DOWNLOAD_HOST` 和 `PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST`。无需预先下载完整浏览器。该参数不影响 pip 源。

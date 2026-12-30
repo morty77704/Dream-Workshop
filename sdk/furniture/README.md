@@ -1,8 +1,8 @@
-# 筑梦工坊 V0.30.3 · AI 家具创作开发包
+# 筑梦工坊 V0.34.1 · AI 家具创作开发包
 
 接到定制委托时先看[设计师接单与交付](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/commissions/DESIGNER.md)，使用对应的委托包准备审核。
 
-[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)
+[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.34.1/Dream-Furniture-v0.34.1.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.34.1)
 
 可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。可导入 V0.31 及以上住宅编辑器，不要自行分配素材 ID。
 
@@ -112,7 +112,20 @@ review(["before/orchid.json", "examples/orchid.json"], "my-review", labels=["初
 ```
 
 
-生成 HTML 无需浏览器自动化。要直接生成 PNG，可复用 V0.29 已安装 Playwright 和 Chromium 的 Python，或在解压目录运行 `python setup_render.py`。这会创建或复用 .venv，联网安装依赖并试渲染。之后改用打印出的解释器。Linux 缺少浏览器系统库且具备安装权限时可加 --with-deps。已安装时用 --check 检查。
+生成 HTML 无需浏览器自动化。生成 PNG 时按下文配置浏览器。
+
+### 复用浏览器与配置镜像
+
+先执行 `python setup_render.py --check`。通过后直接用输出的解释器运行脚本。普通安装命令 `python setup_render.py` 先实际试渲染，依次检查包内已有虚拟环境和当前 Python。找不到可用环境时才在 .venv 中安装所需依赖。已有环境可用 `--venv 路径` 指定。Linux 缺少系统库且允许安装时使用 `--with-deps`。
+
+渲染时优先使用环境变量 `DREAM_CHROMIUM_PATH` 指定的可执行文件。未指定则尝试 Playwright 缓存、系统 Chrome、Chromium 或 Edge。指定了错误路径时直接报错。缩略图、五面图和入库预览使用同一规则，渲染命令不会自动安装软件。
+
+- PowerShell 示例为 `$env:DREAM_CHROMIUM_PATH='C:\Program Files\Google\Chrome\Application\chrome.exe'`。
+- Linux 示例为 `export DREAM_CHROMIUM_PATH=/usr/bin/chromium`。
+- 仅试验某条路径可执行 `python setup_render.py --check --browser "/实际路径/chrome"`。该参数只作用于本次命令，后续请让渲染进程继承上述环境变量。
+- 需要下载时执行 `python setup_render.py --mirror "https://你的可信镜像根地址"`，替换为实际支持对应 Playwright 构建与依赖的 HTTPS 镜像。也支持 Playwright 的 `PLAYWRIGHT_DOWNLOAD_HOST` 和 `PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST`。无需预先下载完整浏览器。该参数不影响 pip 源。
+
+### 渲染示例
 
 ```python
 from furniture import Furniture

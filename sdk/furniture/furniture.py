@@ -633,6 +633,7 @@ def gallery(
 def snapshots(objects, output, shots, width=1100, height=900, overwrite=False, placements=None):
     try:
         from playwright.sync_api import sync_playwright
+        from setup_render import launch_browser
     except ImportError as e:
         raise RuntimeError(
             "PNG 需要 Playwright，请先运行 python setup_render.py 或使用离线 HTML"
@@ -643,7 +644,7 @@ def snapshots(objects, output, shots, width=1100, height=900, overwrite=False, p
     html = _html(objects, placements)
     result = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
+        browser = launch_browser(pw)
         page = browser.new_page(offline=True, service_workers="block")
         page.set_content(html)
         for name, index, a, e, palette in shots:

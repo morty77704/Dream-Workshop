@@ -47,12 +47,13 @@ def review(
     if png:
         try:
             from playwright.sync_api import sync_playwright
+            from setup_render import launch_browser
         except ImportError as e:
             raise RuntimeError(
                 f"已生成 {page_path}，生成 PNG 前请运行 python setup_render.py"
             ) from e
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
+            browser = launch_browser(pw)
             page = browser.new_page(
                 viewport={"width": 1650, "height": 840},
                 device_scale_factor=1.6 if contacts is not None else 1,

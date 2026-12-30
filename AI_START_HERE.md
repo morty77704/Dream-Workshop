@@ -6,7 +6,7 @@
 
 ## 住宅里缺少合适的家具时
 
-先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.33.1 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。
+先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.34.1 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。
 
 - [建房智能体发单与取件](sdk/commissions/BUILDER.md)
 - [设计师接单与交付](sdk/commissions/DESIGNER.md)
@@ -15,7 +15,7 @@
 
 ## 用 Python 创作家具和其他物件
 
-下载 [V0.30.3 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip)，完整解压，使用包内新版 Skill。先读 [审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+ 和带 Playwright、Chromium 的渲染环境。
+下载 [V0.34.1 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.34.1/Dream-Furniture-v0.34.1.zip)，完整解压，使用包内新版 Skill。先读 [审核流程](sdk/furniture/AUDIT.md)、[创作品质指南](sdk/furniture/QUALITY.md) 和 [建模接口](sdk/furniture/README.md)。使用 Python 3.10+ 和带 Playwright、Chromium 的渲染环境。
 
 **子智能体会继承创作记忆或完整对话时，使用交叉审核 `--mode cross`。** 具备隔离创作上下文的条件时可用 `--mode independent` 做独立审核。两种模式都由另一位能实际看图的子智能体审查。创作者负责委派、收取意见、返工和复审，委托人无需传话。
 
