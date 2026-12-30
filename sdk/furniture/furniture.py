@@ -1,7 +1,8 @@
-"""Dream Workshop 0.30 | data-only furniture and object design."""
+"""Dream Workshop 0.30.1 | data-only furniture and object design."""
 
 from __future__ import annotations
 
+import surfaces
 import argparse
 import base64
 import copy
@@ -10,11 +11,12 @@ import math
 from pathlib import Path
 import re
 
-__version__ = "0.30"
+__version__ = "0.30.1"
 ROOT = Path(__file__).resolve().parent
 ZERO = (0, 0, 0)
 FINISHES = ("wood", "cloth", "metal", "ceramic", "stone", "matte")
 SHAPES = {
+    "loft": ("start", "end", "rings", "sides"),
     "box": ("size", "radius"),
     "ellipsoid": ("size",),
     "rod": ("start", "end", "radius", "tip"),
@@ -63,6 +65,33 @@ def _check_part(p, materials):
         and p["mirror"] in ("", "x", "z", "xz"),
         "位置、旋转或镜像无效",
     )
+    if kind == "loft":
+        rings = p["rings"]
+        _require(
+            type(p["sides"]) is int
+            and p["sides"] in (16, 40)
+            and _vector(p["start"])
+            and _vector(p["end"])
+            and isinstance(rings, (list, tuple))
+            and 1 <= len(rings) <= 126,
+            "曲面端点、截面数或采样数无效",
+        )
+        last = p["start"]
+        for row in rings:
+            _require(isinstance(row, (tuple, list)) and len(row) == 4, "截面格式无效")
+            center, w, n, cup = row
+            _require(
+                _vector(center)
+                and _vector(w)
+                and _vector(n)
+                and _num(cup)
+                and math.dist(last, center) > 1e-8
+                and math.hypot(*surfaces.cross(w, n)) > 1e-14,
+                "截面重叠、轴向无效或厚度为零",
+            )
+            last = center
+        _require(math.dist(last, p["end"]) > 1e-8, "末端截面重叠")
+        return 2 * p["sides"] * len(rings)
     if kind in ("box", "ellipsoid"):
         _require(_vector(p["size"]) and min(p["size"]) > 0, "宽、高、深必须大于零")
         if kind == "box":
@@ -139,6 +168,8 @@ def _bounds(p):
         for pos, r in ((a, p["radius"]), (b, p["tip"])):
             ext = [r * math.sqrt(max(0, 1 - ((x - y) / l) ** 2)) for x, y in zip(a, b)]
             points.extend([[x + s * e for x, e in zip(pos, ext)] for s in [-1, 1]])
+    elif kind == "loft":
+        points = [_transform(p, v) for v in surfaces.vertices(p)]
     elif kind == "tube":
         points = [
             [x + s * p["radius"] for x in _transform(p, q)] for q in p["points"] for s in (-1, 1)
@@ -296,6 +327,65 @@ class Furniture:
             "extrude", material, center, profile=profile, depth=depth, bevel=bevel, **opts
         )
 
+    def puff(self, material, left, right, depth, center=ZERO, **opts):
+        """Join two XY outlines sampled in the same direction, sharing their tips."""
+        _require(
+            all(
+                isinstance(edge, (list, tuple))
+                and 3 <= len(edge) <= 128
+                and all(_vector(q, 2) for q in edge)
+                for edge in (left, right)
+            )
+            and len(left) == len(right)
+            and math.dist(left[0], right[0]) < 1e-8
+            and math.dist(left[-1], right[-1]) < 1e-8
+            and _num(depth)
+            and depth > 0,
+            "两边应有相同数量的 XY 点，共用首尾，厚度须为正",
+        )
+        return self._add("loft", material, center, **surfaces.cushion(left, right, depth), **opts)
+
+    def _blade(
+        self,
+        material,
+        points,
+        width,
+        thickness,
+        flower,
+        *,
+        axis=(1, 0, 0),
+        cup=0,
+        twist=0,
+        steps=20,
+        **opts,
+    ):
+        _require(
+            isinstance(points, (list, tuple))
+            and 2 <= len(points) <= 4
+            and all(_vector(q) for q in points)
+            and _vector(axis)
+            and _num(width)
+            and _num(thickness)
+            and min(width, thickness) > 0
+            and _num(cup)
+            and _num(twist, 360)
+            and type(steps) is int
+            and 4 <= steps <= 64,
+            "叶片或花瓣需要 2–4 个三维控制点、正宽厚、有效轴向、扭转角和 4–64 个分段",
+        )
+        return self._add(
+            "loft",
+            material,
+            **surfaces.blade(points, width, thickness, axis, cup, twist, steps, flower),
+            **opts,
+        )
+
+    def leaf(self, material, points, width, thickness=0.002, **opts):
+        return self._blade(material, points, width, thickness, False, **opts)
+
+    def petal(self, material, points, width, thickness=0.001, **opts):
+        return self._blade(material, points, width, thickness, True, **opts)
+
     def add(self, other, offset=ZERO, prefix=""):
         """Reuse another object, importing its materials and palettes by name."""
         _require(other is not self and _vector(offset) and isinstance(prefix, str), "组合参数无效")
@@ -412,7 +502,7 @@ class Furniture:
         )
 
 
-def _html(objects, placements=None, title="作品合影", subtitle=None):
+def _html(objects, placements=None, title="作品合影", subtitle=None, *, review=None):
     _require(1 <= len(objects) <= 12, "每页 1–12 件作品")
     if placements is not None:
         _require(
@@ -420,6 +510,7 @@ def _html(objects, placements=None, title="作品合影", subtitle=None):
             "每件作品需要一个 [x,z,角度] 摆位",
         )
     payload = dict(
+        review=review,
         objects=[o.checked() for o in objects],
         placements=placements,
         title=title,
@@ -430,7 +521,7 @@ def _html(objects, placements=None, title="作品合影", subtitle=None):
     ).decode()
     read = lambda f: (ROOT / f).read_text("utf8")
     return (
-        read("viewer.html")
+        read("review.html" if review else "viewer.html")
         .replace("/*BUNDLE*/", read("three.min.js").replace("</script", "<\\/script"))
         .replace("/*VIEWER*/", read("viewer.js"))
         .replace("__DATA__", data)

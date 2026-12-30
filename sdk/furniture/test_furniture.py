@@ -96,10 +96,102 @@ class Objects(unittest.TestCase):
         m = lamp().palette("mist", {"missing": "#e7d299"})
         self.assertFalse(m.inspect()["ok"])
 
+    def test_soft_roundtrip(self):
+        import night
+
+        for obj in [night.moon(), night.orchid(), night.tower()]:
+            r = obj.inspect()
+            self.assertTrue(r["ok"], r)
+            self.assertFalse(r["warnings"])
+            self.assertEqual(
+                Furniture.load(obj.export(self.t / (obj.data["name"] + ".json"))).inspect(), r
+            )
+        new = night.orchid()
+        self.assertEqual(
+            sum(p["shape"] == "loft" and p["name"] == "叶片" for p in new.data["parts"]), 7
+        )
+        self.assertLess(
+            new.inspect()["parts"],
+            Furniture.load(Path(__file__).parent / "before/orchid.json").inspect()["parts"],
+        )
+
+    def test_bounds_and_mirror(self):
+        obj = Furniture("软垫").material("布", "#abcd12", "cloth")
+        obj.puff("布", [(0, 0), (-0.2, 0.3), (0, 0.6)], [(0, 0), (0.2, 0.3), (0, 0.6)], 0.1)
+        self.assertEqual(obj.inspect()["size"], [0.4, 0.6, 0.1])
+        self.assertEqual(obj.inspect()["triangles"], 80)
+        obj.repeat("布", (0.6, 0, 0), mirror="x")
+        self.assertEqual(obj.inspect()["size"], [1.0, 0.6, 0.1])
+        obj.data["parts"][0]["rotate"] = (0, 90, 0)
+        self.assertEqual(obj.inspect()["size"], [0.85, 0.6, 0.4])
+
+    def test_blades(self):
+        a = Furniture("叶子").material("绿", "#494949")
+        a.leaf("绿", [(0, 0, 0), (0, 0.2, 0)], 0.1, 0.004)
+        self.assertEqual(a.inspect()["size"], [0.1, 0.2, 0.004])
+        a.petal("绿", [(0, 0, 0), (0, 0.06, 0.03), (0, 0.11, 0.09)], 0.04, cup=0.007, twist=-25)
+        self.assertTrue(a.inspect()["ok"])
+        for args in [
+            dict(steps=100),
+            dict(cup=float("nan")),
+            dict(axis=(0, 1, 0)),
+            dict(thickness=-1),
+        ]:
+            with self.assertRaises(ValueError):
+                a.leaf("绿", [(0, 0, 0), (0, 0.2, 0)], 0.05, **args)
+        with self.assertRaises(ValueError):
+            a.puff("绿", [(0, 0), (-0.1, 0.2), (0, 0.3)], [(0, 0), (0.1, 0.2), (0, 1)], 0.1)
+
+    def test_bad_ring(self):
+        import copy
+
+        obj = lamp().petal("瓷", [(0, 0, 0), (0, 0.2, 0)], 0.1)
+        for bad in [
+            dict(sides=1e8),
+            dict(rings=[]),
+            dict(rings=[None]),
+            dict(rings=[[(0, 1, 0), (0, 1, 0), (0, 1, 0), 0]]),
+            dict(rings=obj.data["parts"][-1]["rings"] * 10),
+        ]:
+            data = copy.deepcopy(obj.data)
+            data["parts"][-1].update(bad)
+            self.assertFalse(inspect_data(data)["ok"])
+        obj.data["parts"] = [obj.data["parts"][-1]] * 550
+        self.assertFalse(obj.inspect()["ok"])
+
+    def test_review(self):
+        from review import review
+
+        orig = lamp()
+        other = orig.export(self.t / "data.json")
+        (html,) = review([orig, other], self.t, labels=["</script>UNSAFE", "新版"])
+        self.assertNotIn("UNSAFE", html.read_text("utf8"))
+        with self.assertRaises(FileExistsError):
+            review([orig], self.t)
+        for items, kwargs in [
+            ([], {}),
+            ([orig] * 4, {}),
+            ([orig], dict(labels=[])),
+            ([orig], dict(palette="红")),
+        ]:
+            with self.assertRaises(ValueError):
+                review(items, self.t, **kwargs)
+
+    @unittest.skipUnless(os.getenv("DREAM_TEST_WEBGL") == "1", "optional browser")
+    def test_review_webgl(self):
+        import night
+        from review import review
+
+        files = review(
+            [Path(__file__).parent / "before/moon-pillow.json", night.moon()], self.t, png=True
+        )
+        self.assertGreater(files[1].stat().st_size, 50000)
+
     def test_payload(self):
         m = lamp()
         m.data["name"] = "</script><script>BAD_REQUEST</script>"
         html = m.preview(self.t / "preview.html").read_text("utf8")
+        self.assertIn("V0.30.1</span>", html)
         self.assertNotIn("BAD_REQUEST", html)
         self.assertNotIn("__DATA__", html)
         self.assertNotIn("/*VIEWER*/", html)

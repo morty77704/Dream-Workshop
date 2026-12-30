@@ -41,8 +41,43 @@ function material({color,finish:f}){
   bumpMap:f==='cloth'?map:null,bumpScale:.00055})
 }
 const vec=p=>new T.Vector3(...p)
+// Single vertices at the poles and shared edges give smooth, closed seams.
+function loft({start,end,rings,sides}){
+ const coords=[...start],faces=[],uv=[0,0]
+ let last=start,distance=0
+ for(const [center,w,n,cup] of rings){
+  const lift=cup/Math.hypot(...n)
+  distance+=vec(center).distanceTo(vec(last));last=center
+  for(let j=0;j<sides;j++){
+   const angle=2*Math.PI*j/sides, u=Math.cos(angle),v=Math.sin(angle)+lift*u*u
+   // Fold the textile on the two piping lines and follow the length of the spine.
+   uv.push(distance*3.1,Math.asin(u)*Math.hypot(...w)*3.1)
+   for(let k=0;k<3;k++)coords.push(center[k]+w[k]*u+n[k]*v)
+  }
+ }
+ const tip=coords.length/3
+ coords.push(...end)
+ uv.push((distance+vec(end).distanceTo(vec(last)))*3.1,0)
+ for(let j=0;j<sides;j++){
+  let a=j+1,b=(j+1)%sides+1
+  faces.push(0,b,a)
+  for(let i=1;i<rings.length;i++){
+   faces.push(a,b,a+sides,b,b+sides,a+sides)
+   a+=sides;b+=sides
+  }
+  faces.push(a,b,tip)
+ }
+ const geo=new T.PlaneGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(coords),3))
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2))
+ geo.deleteAttribute('normal')
+ geo.setIndex(faces)
+ geo.computeVertexNormals()
+ return geo
+}
 function build(p,mat){
  let geo, pos=new T.Vector3(),axis
+ if(p.shape==='loft')geo=loft(p)
  if(p.shape==='box')geo=p.radius?new T.RoundedBoxGeometry(...p.size,2,p.radius):new T.BoxGeometry(...p.size)
  if(p.shape==='ellipsoid')geo=new T.SphereGeometry(.5,32,16).scale(...p.size)
  if(p.shape==='lathe')geo=new T.LatheGeometry(p.profile.map(v=>new T.Vector2(...v)),40)
@@ -59,7 +94,7 @@ function build(p,mat){
    bevelThickness:p.bevel,bevelSize:p.bevel,bevelOffset:-p.bevel,bevelSegments:3})
   geo.translate(0,0,-p.depth/2+p.bevel)
  }
- if(mat.map){
+ if(mat.map&&p.shape!=="loft"){
   const {position:v,normal:n,uv}=geo.attributes
   geo.computeBoundingBox()
   const extent=geo.boundingBox.getSize(new T.Vector3())
@@ -132,7 +167,7 @@ function place(index,palette){
  Object.assign(light.shadow.camera,{top:r,bottom:-r,left:-r,right:r,near:.001,far:r*10})
  light.shadow.camera.updateProjectionMatrix();gpu.shadowMap.needsUpdate=true
 }
-function draw(w,h){
+function draw(w,h,shared=0){
  if(w<1||h<1)return
  const center=box.getCenter(new T.Vector3()),rad=box.getSize(new T.Vector3()).length()
  eye.rotation.set(-tilt*deg,yaw*deg,0,'YXZ')
@@ -148,20 +183,23 @@ function draw(w,h){
   })
  }
  let size=frame.getSize(new T.Vector3()),mid=frame.getCenter(new T.Vector3())
- const k=Math.max(size.x/w,size.y/h)*1.16/zoom
+ const k=Math.max(shared,Math.max(size.x/w,size.y/h)*1.16/zoom)
+ if(shared<0)return k
  Object.assign(eye,{left:mid.x-k*w/2,right:mid.x+k*w/2,top:mid.y+k*h/2,bottom:mid.y-k*h/2,near:.0001,far:rad*6})
  eye.updateProjectionMatrix()
  if(canvas.width!==w||canvas.height!==h)gpu.setSize(w,h,false)
  gpu.render(world,eye)
  gpu.shadowMap.autoUpdate=false
 }
-window.takeShot=([idx,a,e,pal,w,h])=>{
- place(idx,pal);yaw=a;tilt=e;zoom=1;world.background=new T.Color(0xf6f2ea);draw(w,h)
+window.takeShot=([idx,a,e,pal,w,h,shared=0])=>{
+ place(idx,pal);yaw=a;tilt=e;zoom=1;world.background=new T.Color(0xf6f2ea);if(shared<0)return draw(w,h,-1)
+ draw(w,h,shared)
  const png=canvas.toDataURL().split(',')[1]
  world.background=null
  return png
 }
 
+if(document.getElementById("review"))return
 function button(container,text,click,active){
  const b=document.createElement('button')
  b.type='button';b.textContent=text
@@ -216,7 +254,10 @@ function choose(index,pal='原色',keep=false){
     const d=p.size||[]
     let area=.001
     if(d.length)area=d[0]*d[1]+d[1]*d[2]+d[2]*d[0]
-    else if(p.shape==='extrude'){
+    else if(p.shape==='loft'){
+      let last=p.start
+      for(const [c,w] of p.rings){area+=2*Math.hypot(...w)*vec(c).distanceTo(vec(last));last=c}
+    }else if(p.shape==='extrude'){
       area=Math.abs(p.profile.reduce((v,[x,y],i,pts)=>{
         const [a,b]=pts[(i+1)%pts.length];return v+x*b-y*a
       },0))/2

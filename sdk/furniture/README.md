@@ -1,12 +1,12 @@
-# 筑梦工坊 V0.30 · AI 家具创作开发包
+# 筑梦工坊 V0.30.1 · AI 家具创作开发包
 
-[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30/Dream-Furniture-v0.30.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30)
+[下载完整 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.1/Dream-Furniture-v0.30.1.zip) · [发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.1)
 
 可以创作家具、茶具、植物、玩偶、幻想物件、庭院装饰和静态建筑构件。分类由作者自己命名。每件作品都能导出纯数据 JSON，可在独立展厅旋转、缩放、切换视角和配色。目前还不能作为正式家具导入住宅编辑器，不要自行分配素材 ID。
 
 ## 先看效果
 
-下载 ZIP 后完整解压。用支持 WebGL 2 的浏览器直接打开 **gallery.html**，或看 renders 里的六张 PNG。想研究结构可看 examples.py，三件样品从零件搭到成品的代码都在里面。发布包的 examples 目录包含三份导出的 JSON。
+解压后先读 [AI 家具创作品质指南](QUALITY.md)。打开 **night.html** 旋转查看晚安小院的月亮抱枕、蝴蝶兰和猫爬架，**gallery.html** 保留一室闲茶的茶桌、软垫扶手椅和三屉边柜。浏览器需要 WebGL 2。构造源码分别在 night.py 和 examples.py。发布包提供六份作品 JSON、renders 中的十二张实景，以及 compare 中的三组五角度对照。
 
 建模、检查、导出和生成网页只需要 Python 3.10+ 标准库，无需 Blender、Node.js 或密钥。进入包含 furniture.py 的目录，把自己的脚本放在同一目录。Linux 和 macOS 可将 python 换成 python3。
 
@@ -45,6 +45,36 @@ lamp.preview("my-lamp.html")
 
 所有几何方法可加 name、rotate。name 省略时沿用材质名。杆和曲线使用局部坐标，可额外传 center，先绕局部原点旋转再平移。函数可串联调用。
 
+## 新的曲面工具
+
+下面的脚本可以直接运行。先用连续边线做软垫，再用三维路径做叶片和花瓣。更完整的取点方式见 [night.py](night.py)。
+
+```python
+from math import pi, sin, cos
+from furniture import Furniture
+
+m = Furniture("软垫").material("布", "#C48973", "cloth")
+ts = [pi*i/32 for i in range(33)]
+a = [(-.23*sin(t), .20-.20*cos(t)) for t in ts]
+b = [(.23*sin(t), .20-.20*cos(t)) for t in ts]
+m.puff("布", a, b, .18)
+m.preview("pillow.html")
+
+p = Furniture("花枝").material("叶", "#416952").material("花", "#E9A8A1")
+p.rod("叶", (0,0,0), (0,.22,0), .003)
+p.leaf("叶", [(0,.05,0), (.06,.18,0), (.15,.11,0)], .055,
+       thickness=.003, axis=(0,0,-1), cup=.007, twist=18)
+for angle in range(0,360,72):
+    p.petal("花", [(0,0,0), (0,.04,-.01), (0,.07,.015)], .052,
+            center=(0,.22,0), rotate=(0,0,angle), cup=-.008)
+p.preview("sprig.html")
+```
+
+- `puff(材质, 边线A, 边线B, 最大厚度)` 接收两条 XY 折线，各 3–128 点。两条线共用首尾，沿相同方向取点，每对点决定一个椭圆截面的宽度，厚度沿 Z 变化。避免截面交叉和路径折返。适合双边轮廓，带洞或分叉的形状应拆分。
+- `leaf(材质, 控制点, 最大宽度, thickness=.002)` 和 `petal(..., thickness=.001)` 接收 2–4 个三维贝塞尔控制点，首尾为根与尖，中间点控制弯曲。叶片中间较宽，花瓣最宽处靠近外端。宽、厚都用完整尺寸。
+- 叶片和花瓣可选 `axis=(1,0,0)` 作为宽度参考方向，避开路径切线方向。沿 X 生长可选 `axis=(0,0,-1)`。边缘沿切线与宽度方向的叉积卷起，`cup` 是最大卷边量（米），可用负值反向。`twist` 是从根到尖的总扭转角度，范围 ±360°。`steps` 默认 20，可设为 4–64。
+- 三种方法都支持 center、rotate 和 name。导出时统一记录为 `loft` 曲面截面，保持纯数据格式 dream-furniture/1。新版可以打开 V0.30 作品，含 loft 的新作品请使用 V0.30.1 或更新的兼容展厅。曲面急转、过度卷边仍可能自交，请查看侧面和俯视图。
+
 ## 款式与检查
 
 - 用 `m.material("木框", "#975C3D", "wood")` 声明材质。支持 wood、cloth、metal、ceramic、stone、matte。颜色使用六位十六进制。用不同材质名区分需要独立换色的部位。
@@ -54,6 +84,14 @@ lamp.preview("my-lamp.html")
 - `m.export("design.json")` 导出 dream-furniture/1。字段为 format、name、category、front、materials、palettes、parts。使用 `Furniture.load("design.json")` 重新读取并检查。推荐一件作品一个目录。
 
 ## 给能看图的智能体
+
+用 `python review.py examples/moon-pillow.json -o check` 生成独立的 check/review.html。也可在 Python 里使用下面的例子。若希望直接看到整张图，在命令末尾加 `--png`，或在函数中传入 `png=True`，然后用看图工具实际打开输出目录中的 review.png。支持 1–3 版，文件名固定，默认不覆盖。发现问题应先修正再重新看图，直至原问题消失且没有引入明显新问题。
+
+```python
+from review import review
+review(["before/orchid.json", "examples/orchid.json"], "my-review", labels=["初稿","定稿"])
+```
+
 
 生成 HTML 无需浏览器自动化。要直接生成 PNG，可复用 V0.29 已安装 Playwright 和 Chromium 的 Python，或在解压目录运行 `python setup_render.py`。这会创建或复用 .venv，联网安装依赖并试渲染。之后改用打印出的解释器。Linux 缺少浏览器系统库且具备安装权限时可加 --with-deps。已安装时用 --check 检查。
 
@@ -71,6 +109,7 @@ angle 为绝对角度，0 从 +Z 看向原点，90 从 +X 看。view 可用 fron
 python furniture.py design.json --html review.html
 python furniture.py design.json --png review
 python examples.py -o new-showroom --render
+python night.py -o new-night --render
 python test_furniture.py
 ```
 

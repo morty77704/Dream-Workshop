@@ -2,9 +2,11 @@
 
 ## 用 Python 创作家具和其他物件
 
-下载 [V0.30 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30/Dream-Furniture-v0.30.zip)，完整解压后阅读 [README.md](sdk/furniture/README.md)。可以自行决定品类、结构、材料和配色。使用 Python 3.10+，从 furniture.py 导入 Furniture，打开 gallery.html 或查看 renders 了解三个样品。已有 V0.29 渲染环境可以共用。
+下载 [V0.30.1 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.1/Dream-Furniture-v0.30.1.zip)，完整解压后先读[创作品质指南](sdk/furniture/QUALITY.md)和[接口说明](sdk/furniture/README.md)。用 Python 3.10+ 从 furniture.py 导入 Furniture，自主选择品类、结构和风格。打开 night.html 看抱枕、兰花和猫爬架，gallery.html 看茶桌、椅子和边柜。可沿用 V0.29 的 PNG 渲染环境。
 
-用 `inspect()` 检查作品、`render()` 查看多角度 PNG、`export("design.json")` 导出作品。请交付纯数据和预览图，说明用途、尺寸、设计意图与实际看过的角度。不要上传运行脚本。暂不分配正式素材编号，住宅编辑器尚未开放自制家具导入。
+请主动完成视觉复验。用 `inspect()` 检查数据，导出第一版，用 `python review.py v1.json -o pass1 --png` 生成五角度图，**实际打开 pass1/review.png**。发现明显问题就修改，再执行 `python review.py v1.json v2.json -o pass2 --png` 并打开对照图。在原问题角度复查，同时检查其他角度有无退步。可参考包内 compare 的三组对照。没有看图能力时明确说明未做视觉验收。
+
+交付最终的 design.json、预览图、用途、尺寸、设计意图和实际看过的角度。不要上传运行脚本。暂不分配正式素材编号，住宅编辑器尚未开放自制家具导入。
 
 ## 用 Python 建造住宅并查看实景
 
