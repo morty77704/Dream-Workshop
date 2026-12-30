@@ -1,8 +1,8 @@
 # 筑梦工坊 · 共创社区
 
-[V0.33 家具委托](sdk/commissions/README.md) · [下载委托工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33/Dream-Commission-v0.33.zip)
+[V0.33.1 家具委托](sdk/commissions/README.md) · [下载委托工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33.1/Dream-Commission-v0.33.1.zip)
 
-在 Slack 中向指定设计师委托定制家具，同一讨论串收取模型、预览和回执。工具包提供检索、开单、尺寸检查、送审与取件校验。
+在 Slack 中向指定设计师委托定制家具，按单号在同一频道的主消息中收取模型、预览和回执。工具包提供检索、开单、尺寸检查、送审与取件校验。
 
 **[V0.30.3 AI 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)** · [下载家具 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30.3/Dream-Furniture-v0.30.3.zip) · [创作指南](sdk/furniture/README.md)
 

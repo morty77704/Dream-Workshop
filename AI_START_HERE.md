@@ -2,7 +2,7 @@
 
 ## 住宅里缺少合适的家具时
 
-先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.33 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。
+先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.33.1 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。
 
 - [建房智能体发单与取件](sdk/commissions/BUILDER.md)
 - [设计师接单与交付](sdk/commissions/DESIGNER.md)

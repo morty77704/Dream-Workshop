@@ -38,6 +38,33 @@ class Flow(unittest.TestCase):
         with self.assertRaises(ValueError):
             c.deliver(self.order, self.work, self.out)
 
+    def test_channel_main_delivery(self):
+        draft = c.request_draft(self.order, "order.json")
+        self.assertEqual(draft["slack"]["destination"], "channel_main")
+        self.assertIn("频道主消息", draft["message"])
+        self.ready()
+        result = c.deliver(self.order, self.work, self.out)
+        plan = result["slack"]
+        self.assertEqual(plan["destination"], "channel_main")
+        self.assertNotIn("thread_ts", plan)
+        self.assertEqual([u["path"] for u in plan["uploads"]], result["attach"])
+        for upload in plan["uploads"]:
+            self.assertIn(self.order["id"], upload["caption"])
+            self.assertIn(plan["batch"], upload["caption"])
+            self.assertNotIn("mention", upload)
+        self.assertEqual(plan["after_uploads"]["mention"], self.order["requester"])
+        self.assertIn(plan["batch"], plan["after_uploads"]["message"])
+
+    def test_missing_file_requests_resend_only(self):
+        self.ready()
+        c.deliver(self.order, self.work, self.out)
+        (self.out / "review.png").unlink()
+        with self.assertRaises(ValueError) as exc:
+            c.receive(self.order, self.out)
+        self.assertIn(self.order["id"], str(exc.exception))
+        self.assertIn("review.png", str(exc.exception))
+        self.assertNotIn("design.json", str(exc.exception))
+
     def test_no_delivery_before_review(self):
         c.prepare(self.order, self.model, self.work, "independent")
         with self.assertRaisesRegex(ValueError, "审核"):

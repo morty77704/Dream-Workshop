@@ -1,4 +1,4 @@
-"""V0.33 | Local, data-only handoff between builders and furniture designers.
+"""V0.33.1 | Local, data-only handoff between builders and furniture designers.
 The host's Slack tools send messages. This module has no tokens or network calls.
 """
 import argparse
@@ -64,6 +64,28 @@ def describe(d):
     size = " × ".join("不限" if v is None else f"{v:g}" for v in d["max_cm"])
     return (f'【家具委托 {d["id"]}】{d["requester"]} → {d["designer"]} · {d["item"]}\n'
             f'宽 × 高 × 深上限（厘米） {size}\n{d["brief"]}')
+
+
+def channel(order, **steps):
+    """Host guidance only. Never resolve a recipient or call Slack here."""
+    return dict(order_id=order["id"], destination="channel_main",
+                rule="只发原频道主消息，省略 thread_ts。按单号查频道历史。", **steps)
+
+
+def request_draft(order, path):
+    message = describe(order) + "\n请把附件发到本频道主消息，发齐后再提及我验收。"
+    return dict(attach=str(path), message=message, status="draft",
+                slack=channel(order, mention=order["designer"]))
+
+
+def delivery_plan(order, receipt, output):
+    batch = order["id"] + " · " + receipt["ticket"][:10]
+    files = ["design.json", "review.png", "receipt.json"]
+    uploads = [dict(path=str(output / name), caption=f"【{batch}】{name}") for name in files]
+    return channel(order, uploads=uploads, batch=batch,
+                   after_uploads=dict(mention=order["requester"],
+                                      message=f"【{batch}】请验收。请在频道按单号取齐 " + "、".join(files)),
+                   rule_for_delivery="先确认所有附件已发到频道主消息，再提及委托人一次。缺件只补发缺件。")
 
 
 def review_brief(order):
@@ -134,11 +156,15 @@ def deliver(order, work, output):
         (stage / "receipt.json").write_bytes(encoded(manifest))
         stage.rename(output)
     return dict(id=order["id"], status="ready_to_send", mode=manifest["mode"], size_cm=manifest["size_cm"],
+                slack=delivery_plan(order, manifest, output),
                 attach=[str(output / f) for f in ("design.json", "review.png", "receipt.json")])
 
 
 def receive(order, folder):
     folder = Path(folder)
+    missing = [name for name in ("design.json", "review.png", "receipt.json")
+               if not (folder / name).is_file()]
+    require(not missing, f'【{order["id"]}】缺件，请在原频道主消息补发 ' + "、".join(missing))
     receipt = read_json(folder / "receipt.json")
     require(isinstance(receipt, dict) and receipt.get("format") == DELIVERY and
             receipt.get("id") == order["id"] and receipt.get("order_sha256") == digest(encoded(order))
@@ -153,6 +179,7 @@ def receive(order, folder):
     fits(order, receipt["size_cm"])
     return dict(id=order["id"], name=receipt["name"], status="files_checked",
                 reported_mode=receipt["mode"], reported_cm=receipt["size_cm"],
+                slack=channel(order, next_step="核对实物后，在频道主消息写单号和验收意见。"),
                 estimated_cm=[round(v * 100, 2) for v in model.inspect()["size"]],
                 next="核对发送人和五面图。尺寸来自设计师实测回执，文件一致性不证明美观或审核者身份。")
 
@@ -199,10 +226,10 @@ def main():
         order = request(args.item, args.requester, args.brief, args.max_cm or [None]*3, args.designer, args.id)
         with Path(args.output).open("xb") as f:
             f.write(encoded(order))
-        return dict(attach=args.output, message=describe(order), status="draft")
+        return request_draft(order, args.output)
     order = checked(read_json(args.order))
     if args.command == "show":
-        return dict(message=describe(order), id=order["id"])
+        return dict(message=describe(order), id=order["id"], slack=channel(order))
     if args.command == "verify":
         return verify(order, args.design, args.folder)
     if args.command == "prepare":
