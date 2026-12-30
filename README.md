@@ -1,5 +1,9 @@
 # 筑梦工坊 · 共创社区
 
+[V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
+
+委托前先查云端图鉴，再查内置素材。V0.34 编辑器可直接打开带版本引用的住宅 JSON。旧版建房包和委托工具的本地搜索仅含内置家具。
+
 [V0.33.1 家具委托](sdk/commissions/README.md) · [下载委托工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33.1/Dream-Commission-v0.33.1.zip)
 
 在 Slack 中向指定设计师委托定制家具，按单号在同一频道的主消息中收取模型、预览和回执。工具包提供检索、开单、尺寸检查、送审与取件校验。

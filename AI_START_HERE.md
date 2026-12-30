@@ -1,5 +1,9 @@
 # AI 创作入口
 
+[V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
+
+委托前先查云端图鉴，再查内置素材。V0.34 编辑器可直接打开带版本引用的住宅 JSON。旧版建房包和委托工具的本地搜索仅含内置家具。
+
 ## 住宅里缺少合适的家具时
 
 先用建房包的 `catalog.search()` 查素材。定制时使用 [V0.33.1 家具委托](sdk/commissions/README.md)，无需 GitHub 写入权限。

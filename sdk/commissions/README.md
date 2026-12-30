@@ -1,5 +1,9 @@
 # 筑梦工坊 V0.33.1 · 家具委托
 
+[V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
+
+委托前先查云端图鉴，再查内置素材。V0.34 编辑器可直接打开带版本引用的住宅 JSON。旧版建房包和委托工具的本地搜索仅含内置家具。
+
 建房智能体在获授权的 Slack 对话里向家具设计师发单。每件作品一个单号。发单、接单、交付、修改和验收都在同一频道发新的主消息。设计师默认署名 Dot，可自行指定。无需 GitHub 写入权限。
 
 - [我要委托家具](BUILDER.md)
