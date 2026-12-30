@@ -1,4 +1,4 @@
-"""Dream Workshop 0.26 — an offline Python interface for dream/1 plans."""
+"""Dream Workshop 0.28 — an offline Python interface for dream/1 plans."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from typing import NamedTuple
 
-__version__ = "0.26"
+__version__ = "0.28"
 _ROOT = Path(__file__).resolve().parent
 _RUGS = {160, 161, 162}
 _SIDES = ("north", "east", "south", "west")
@@ -98,6 +98,12 @@ class Report(dict):
         )
 
 
+class SpaceError(ValueError):
+    def __init__(self, item, report):
+        self.report = report
+        super().__init__(item.model.name + " · " + report["message"])
+
+
 class InspectionError(ValueError):
     def __init__(self, report):
         self.report = report
@@ -112,6 +118,8 @@ class Model:
         self.category = data["category"]
         self.tags = tuple(data["tags"])
         self.style = data["style"]
+        self.front = data["front"]
+        self.direction_role = data["directionRole"]
         self.variants = {v["key"]: v["name"] for v in data["variants"]}
 
     def __repr__(self):
@@ -195,8 +203,103 @@ class House:
         self.floors.append(floor)
         return floor
 
+    def pending_items(self):
+        return [o for level in self.floors for room in level.rooms for o in room.pending]
+
+    def _require_placed(self):
+        if self.pending_items():
+            raise ValueError("还有家具待定位，请先放置或 discard()，不会静默丢弃")
+
+    def visual_checks(self, floor=None):
+        """Non-blocking annotations for preview and AI review."""
+        from dream_preview import review
+
+        report = self.inspect()
+        result = []
+        for n in range(1, len(self.floors) + 1) if floor is None else [floor]:
+            _, risks = review(self, n, report)
+            for (j, k), tags in sorted(risks.items()):
+                r = self.floors[n - 1].rooms[j]
+                result.append(
+                    {
+                        "floor": n,
+                        "room": r.data.get("name", ""),
+                        "item": r.items[k].model.name,
+                        "path": f"levels[{n-1}].rooms[{j}].items[{k}]",
+                        "tags": tags,
+                    }
+                )
+        return result
+
+    def preview_2d(self, path="preview.svg", *, floor=None, overwrite=False):
+        """One SVG per level. Floor numbers begin at 1, and omit unplaced objects."""
+        from dream_preview import preview
+
+        return preview(self, path, floor=floor, overwrite=overwrite)
+
+    def render_request(self, *, floor=None, room=None, view=None, angle=None, zoom=1):
+        """V0.28 adapter input. Never embeds code, geometry or file paths."""
+        self._require_placed()
+        if not self.floors:
+            raise ValueError("请至少创建一层")
+        if room is not None:
+            if not isinstance(room, Room) or room.floor.house is not self:
+                raise ValueError("房间必须属于当前房屋")
+            if floor is None:
+                floor = room.floor.index + 1
+            if floor != room.floor.index + 1:
+                raise ValueError("房间与楼层不一致")
+        if view is None:
+            view = "room" if room else "floor" if floor is not None else "exterior"
+        if view not in ("floor", "room", "exterior", "top") or (room is not None) != (view == "room"):
+            raise ValueError("view 与房间参数不匹配")
+        if view == "exterior":
+            if floor is not None:
+                raise ValueError("外观不指定楼层")
+        elif type(floor) is not int or not 1 <= floor <= len(self.floors):
+            raise ValueError("请指定有效楼层，从 1 开始")
+        if angle is None:
+            angle = 0 if view == "top" else 45
+        if _number(zoom) <= 0:
+            raise ValueError("zoom 须为正数")
+        return {
+            "format": "dream-render/1",
+            "plan": json.loads(_json(self.data)),
+            "camera": {
+                "view": view,
+                "floor": floor,
+                "roomIndex": room.index if room else None,
+                "angle": _number(angle) % 360,
+                "zoom": zoom,
+            },
+        }
+
+    def render(self, *, renderer=None, output="renders", width=1280, height=960, **camera):
+        """Return a list of PNG paths, or the return value of your adapter."""
+        request = self.render_request(**camera)
+        if renderer is not None:
+            return renderer(request)
+        from dream_render import render
+
+        return render(request, output, width=width, height=height, batch=not camera)
+
     def inspect(self):
-        return Report(_run("inspect.cjs", ["-", "--json"], self.data))
+        report = Report(_run("inspect.cjs", ["-", "--json"], self.data))
+        for item in self.pending_items():
+            room = item.room
+            report["ready"] = False
+            report["errors"] += 1
+            report.issues.append(
+                dict(
+                    code="PENDING",
+                    severity="error",
+                    where=f'{room.floor.index+1}F {room.data.get("name","")}',
+                    path=f"levels[{room.floor.index}].rooms[{room.index}].pending[{room.pending.index(item)}]",
+                    message=item.model.name + " 尚未定位",
+                    hint="使用 move_to、against、center、avoid 等定位，或 discard() 取消。",
+                )
+            )
+        return report
 
     def export(self, path="plan.json", *, overwrite=False):
         report = self.inspect()
@@ -205,6 +308,7 @@ class House:
         return _write(path, self.data, overwrite)
 
     def save_draft(self, path="draft.json", *, overwrite=False):
+        self._require_placed()
         return _write(path, self.data, overwrite)
 
 
@@ -247,7 +351,15 @@ class Floor:
 class Room:
     def __init__(self, floor, index, data):
         self.floor, self.index, self.data = floor, index, data
+        self.pending = []
+        self.last_space_report = None
         self.items = [Item(self, row) for row in data.get("items", [])]
+
+    def render_request(self, **camera):
+        return self.floor.house.render_request(room=self, **camera)
+
+    def render(self, **options):
+        return self.floor.house.render(room=self, **options)
 
     @property
     def points(self):
@@ -331,7 +443,11 @@ class Room:
         return item
 
     def add(self, ref, x=None, z=None, angle=0, variant="original", scale=1):
-        return self._attach(self._new(ref, x, z, angle, variant, scale))
+        item = self._new(ref, x, z, angle, variant, scale)
+        if x is None:
+            self.pending.append(item)
+            return item
+        return self._attach(item)
 
     def _query(self, op, **params):
         return _run(
@@ -345,20 +461,27 @@ class Room:
     def free_area(self):
         return self._query("free")
 
-    def find_space(self, item, *, near=None, angles=None, gap=0.04, step=0.1, avoid_windows=True):
+    def explain_space(
+        self, item, *, near=None, angles=None, gap=0.04, step=0.1, avoid_windows=True
+    ):
         if not isinstance(item, Item):
             item = self._new(item, None, None, 0, "original", 1)
         if item.room is not self:
-            raise ValueError("请传入本房间的家具或模型编号")
+            raise ValueError("请传入本房间家具或模型编号")
         if not 0.025 <= _number(step) <= 1:
             raise ValueError("搜索步长 0.025–1 米")
-        res = self._query("find", **item._params(near, angles, gap, avoid_windows), step=step)
-        return Placement(*res) if res is not None else None
+        self.last_space_report = self._query(
+            "diagnose", **item._params(near, angles, gap, avoid_windows), step=step
+        )
+        return self.last_space_report
+
+    def find_space(self, item, **options):
+        result = self.explain_space(item, **options)
+        return Placement(*result["position"]) if result["position"] is not None else None
 
     def place(self, ref, *, variant="original", scale=1, **options):
         item = self._new(ref, None, None, 0, variant, scale)
-        item.avoid(**options)
-        return self._attach(item)
+        return self._attach(item.avoid(**options))
 
     def distribute(self, items, axis="x", gap=0.1, center=None):
         items = list(items)
@@ -386,16 +509,66 @@ class Item:
         self._wall = None
 
     @property
+    def pending(self):
+        return self in self.room.pending
+
+    def discard(self):
+        if not self.pending:
+            raise ValueError("只能取消待定位的家具")
+        self.room.pending.remove(self)
+
+    @property
+    def facing(self):
+        front = self.model.front
+        return None if front is None else (front + self.angle) % 360
+
+    def face(self, target):
+        """Turn the useful side toward a world heading, point or placed item."""
+        if self.model.front is None:
+            raise ValueError(f"{self.model.name} 没有固定正面，使用 rotate(角度) 设置模型旋转")
+        if isinstance(target, str):
+            heading = (
+                {"south": 0, "east": 90, "north": 180, "west": 270}[target]
+                if target in _SIDES
+                else None
+            )
+            if heading is None:
+                raise ValueError("方向为 north/east/south/west、世界角度、坐标或同层家具")
+        elif isinstance(target, (int, float)):
+            heading = _number(target)
+        else:
+            if self.pending:
+                raise ValueError("请先定位，再面向目标")
+            if isinstance(target, Item):
+                if target.room.floor is not self.room.floor or target.pending:
+                    raise ValueError("目标必须是同层已定位的家具")
+                target = (target.x, target.z)
+            x, z = target
+            dx, dz = _number(x) - self.x, _number(z) - self.z
+            if math.hypot(dx, dz) < 1e-8:
+                raise ValueError("与目标中心重合，无法确定方向")
+            heading = math.degrees(math.atan2(dx, dz))
+        angle = (heading - self.model.front + 180) % 360 - 180
+        # A compass heading after against() keeps wall clearance. A point
+        # target keeps the center so that the sight line remains exact.
+        anchor = self._wall
+        self.rotate(angle)
+        if anchor and isinstance(target, (str, int, float)):
+            return self.against(*anchor)
+        self._wall = None
+        return self
+
+    @property
     def model(self):
         return catalog.get(self.row[0])
 
     @property
     def x(self):
-        return self.row[1]
+        return None if self.pending else self.row[1]
 
     @property
     def z(self):
-        return self.row[2]
+        return None if self.pending else self.row[2]
 
     @property
     def angle(self):
@@ -426,6 +599,9 @@ class Item:
         if angle is not None:
             self.rotate(angle)
         self.row[1:3] = [x, z]
+        if self.pending:
+            self.room.pending.remove(self)
+            self.room._attach(self)
         self._wall = None
         return self
 
@@ -436,6 +612,8 @@ class Item:
         return (w * c + d * s) / 2, (w * s + d * c) / 2
 
     def bounds(self):
+        if self.pending:
+            raise ValueError("家具待定位，尚无占地框")
         u, v = self.extents()
         return self.x - u, self.z - v, self.x + u, self.z + v
 
@@ -464,7 +642,7 @@ class Item:
 
     def center(self):
         if self._wall:
-            return self.against(*self._wall)
+            return self.against(*self._wall[:2])
         l, t, r, b = self.room.bounds()
         return self.move_to((l + r) / 2, (t + b) / 2)
 
@@ -478,7 +656,7 @@ class Item:
         offset = abs(nx) * u + abs(nz) * v + _gap(gap)
         px, pz = self.room.on_wall(side, fraction)
         self.move_to(px + nx * offset, pz + nz * offset)
-        self._wall = side, gap
+        self._wall = side, gap, fraction
         return self
 
     def corner(self, corner, gap=0.15):
@@ -498,7 +676,7 @@ class Item:
         )
 
     def _relative(self, other, dx, dz, gap):
-        if other.room is not self.room or other is self:
+        if other.room is not self.room or other is self or other.pending:
             raise ValueError("参照物须是同房间的另一件家具")
         u, v = self.extents()
         a, b = other.extents()
@@ -512,11 +690,12 @@ class Item:
         return self._relative(other, 1, 0, gap)
 
     def in_front_of(self, other, gap=0.1, *, facing=None):
-        a = math.radians(other.angle if facing is None else _number(facing))
+        heading = other.facing if other.facing is not None else other.angle
+        a = math.radians(heading if facing is None else _number(facing))
         return self._relative(other, math.sin(a), math.cos(a), gap)
 
     def align(self, other, edge="x"):
-        if self.room is not other.room:
+        if self.room is not other.room or self.pending or other.pending:
             raise ValueError("参照物须在同房间")
         if edge in ("x", "z"):
             return self.move_to(other.x, self.z) if edge == "x" else self.move_to(self.x, other.z)
@@ -529,7 +708,7 @@ class Item:
         )
 
     def _params(self, near, angles, gap, windows):
-        nx, nz = (self.x, self.z) if near is None else near
+        nx, nz = self.row[1:3] if near is None else near
         turns = [self.angle] if angles is None else [_number(v) for v in angles]
         if not 1 <= len(turns) <= 16:
             raise ValueError("一次可试 1–16 个角度")
@@ -544,10 +723,12 @@ class Item:
         )
 
     def collisions(self, *, gap=0, avoid_windows=False):
+        if self.pending:
+            return []
         return self.room._query("check", **self._params(None, None, gap, avoid_windows))
 
     def avoid(self, **options):
-        pos = self.room.find_space(self, **options)
-        if pos is None:
-            raise ValueError(f"{self.model.name} 未找到合适空位，未改变布置")
-        return self.move_to(*pos)
+        result = self.room.explain_space(self, **options)
+        if result["position"] is None:
+            raise SpaceError(self, result)
+        return self.move_to(*result["position"])

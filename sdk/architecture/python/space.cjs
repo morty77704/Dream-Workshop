@@ -111,11 +111,85 @@ function find(ctx,q){
  }
  return best
 }
+
+// Gaps below are provable deficits against the room's outer bounds. Obstacles
+// and notches are reported separately: a failed grid search is not a proof.
+function diagnose(ctx,q){
+ const [l,t,r,b]=ctx.rect,[w,h,d]=q.size
+ const position=find(ctx,q)
+ const width=r-l,depth=b-t
+ const heightShort=round(Math.max(0,h-ctx.height))
+ const attempts=q.angles.map(angle=>{
+  const [,,x,z]=footprint(0,0,w,d,angle)
+  const needX=round(2*(x+ctx.margin)),needZ=round(2*(z+ctx.margin))
+  return {angle,needX,needZ,shortX:round(Math.max(0,needX-width)),shortZ:round(Math.max(0,needZ-depth))}
+ })
+ const report={position,room:[round(width),round(depth),ctx.height],heightShort,attempts,
+  near:q.near,blockers:obstacles(ctx,q,...q.near,q.angles[0],true),suggestion:null}
+ if(position)return {...report,message:'可放置，中心与角度 '+position.join(', ')}
+ if(heightShort>0)return {...report,message:'层高 '+ctx.height+' 米，家具高 '+round(h)+' 米，还差 '+heightShort+' 米'}
+ const message=attempts.map(a=>{
+  const short=[a.shortX?'宽差 '+a.shortX+' 米':'',a.shortZ?'深差 '+a.shortZ+' 米':''].filter(Boolean)
+  return a.angle+'° 含墙距需 '+a.needX+' × '+a.needZ+' 米，'+(short.join('、')||'外框够大，但本轮采样没有可用位置')
+ })
+ if(report.blockers.length)message.push('起始位置受限于 '+report.blockers.slice(0,4).join('、'))
+ const alt=(q.angles[0]+90)%360
+ if(!q.angles.some(a=>(a-alt)%180===0)){
+  const rotated=find(ctx,{...q,angles:[alt]})
+  if(rotated){
+   report.suggestion={change:'angle',position:rotated}
+   message.push('已试算 '+alt+'° 可放在 ('+rotated[0]+', '+rotated[1]+')')
+  }
+ }
+ if(!report.suggestion&&q.gap>0){
+  const relaxed=find(ctx,{...q,gap:0})
+  if(relaxed){
+   let lo=0,hi=q.gap
+   for(let n=0;n<12;n++){
+    const mid=(lo+hi)/2
+    if(obstacles(ctx,{...q,gap:mid},...relaxed,false).length)hi=mid
+    else lo=mid
+   }
+   const gap=Math.floor(lo*1000)/1000
+   report.suggestion={change:'gap',position:relaxed,gap}
+   message.push('试算位置 ('+relaxed.slice(0,2).join(', ')+') 的可用间隔约 '+gap+' 米，较所设间隔少 '+round(q.gap-gap)+' 米')
+  }
+ }
+ if(!report.suggestion)message.push(attempts.every(a=>a.shortX||a.shortZ)?'换朝向、换房间或调整墙体':'检查障碍、尝试其他角度或减小搜索步长')
+ return {...report,message:message.join('。')}
+}
+
+// The preview shares wall, opening and landing geometry with placement.
+function diagram(q){
+ const level=q.plan.levels[q.floor]
+ const shell=level.rooms.map(r=>({...r,items:[]}))
+ const room=E.compile({format:'dream/1',levels:[{rooms:shell}]},lib).house.levels[0].room
+ const links=[]
+ for(const u of [q.floor,q.floor+1])for(const row of q.plan.levels[u]?.links||[]){
+  if(!u)throw Error('楼梯和挑空写在上层')
+  const s=E.parseLink(row,'links'),h=q.plan.levels[u-1].height??2.85
+  if(s.type==='void'&&u!==q.floor)continue
+  links.push({...s,upper:q.floor===u,area:E.linkBounds(s,h,u===q.floor,false),
+   reserved:E.linkBounds(s,h,u===q.floor,true)})
+ }
+ const warnings=[]
+ for(const [j,r] of level.rooms.entries())for(const [k,row] of (r.items||[]).entries()){
+  const [ref,x,z,a=0,,s=1]=row
+  const def=typeof ref==='number'?lib.furniture[ref]:Object.values(lib.furniture).find(v=>v.name===ref)
+  if(!def)continue
+  const [w,h,d]=def.size.map((v,k)=>v*(Array.isArray(s)?s[k]:s))
+  const box=footprint(x,z,w,d,a)
+  if(room.windows.some(win=>h>lib.fixtures.windows[win.kind].sill&&E.blocksDoor(win,box)))
+   warnings.push([j,k])
+ }
+ return {doors:room.doors||[],windows:room.windows,rails:room.railings||[],links,warnings}
+}
 function query(q){
+ if(q.op==='diagram')return diagram(q)
  const ctx=context(q)
  if(q.op==='free')return free(ctx)
  if(q.op==='check')return obstacles(ctx,q,...q.near,q.angles[0],true)
- if(q.op==='find')return find(ctx,q)
+ if(q.op==='diagnose')return diagnose(ctx,q)
  throw Error('未知操作')
 }
 try{process.stdout.write(JSON.stringify(query(JSON.parse(fs.readFileSync(0,'utf8')))))}

@@ -1,20 +1,74 @@
-# 筑梦工坊 V0.26 · Python 编程建房工具包
+# 筑梦工坊 V0.28 · Python 编程建房工具包
 
 给能在虚拟机里执行代码的创作者。自行决定户型、生活动线、家具款式和摆放意图。可以从空地开始，也可以继续编辑已有的 `dream/1` 设计稿。交付的文件仍叫 `plan.json`，可直接拖入筑梦工坊 V0.24。
 
 ## 先跑通示例
 
-完整解压到新目录，进入包含本说明的目录。需要 Python 3.10+ 和 Node.js 18+，均使用标准库。无需安装第三方包、联网、API 密钥、显卡或 Blender。Windows 可以把 python3 换成 python。
+完整解压到新目录，进入包含本说明的目录。需要 Python 3.10+ 和 Node.js 18+，建房、平面图、验房和导出只使用标准库。可选的三维预览需要 Playwright 和 Chromium。Windows 可以把 python3 换成 python。
 
 ```sh
 python3 --version
 node --version
 python3 -B -X utf8 test_kit.py
+python3 -B -X utf8 test_preview.py
 python3 -B -X utf8 example.py
 node inspect.cjs plan.json --json
 ```
 
 `example.py` 生成双层《雨后画舍》。如果工作目录已有 plan.json，示例会拒绝覆盖。也可以直接验收 `examples/studio.json`。请把自己的 Python 脚本放在 dream.py 同目录，使用不同的工作文件名。文件路径相对运行命令时的目录。
+
+## V0.28 实景预览
+
+想先看一间房的效果，可以在虚拟机中执行以下命令。安装依赖后可离线使用。
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 dream_render.py examples/tea.json --floor 1
+```
+
+打开输出 PNG 查看。为自己的住宅调用 `house.render()` 可生成四面外观和每层的斜视、俯视。用 `room.render(angle=15)` 检查局部，调整后用同一机位对比。详见 [实景预览与接口](RENDER_API.md)。
+
+## 平面预览与布局
+
+建造过程中就可以看平面图，检查动线后再导出。可直接打开包内 [一楼](examples/studio-1F.svg) 和 [二楼](examples/studio-2F.svg) 的成图。要预览已有的 JSON，在工具包目录运行以下命令。
+
+```sh
+python3 -B -X utf8 dream_preview.py examples/studio.json review.svg
+python3 -B -X utf8 dream_preview.py examples/studio.json upper.svg --floor 2
+```
+
+多层自动写入 `review-1F.svg`、`review-2F.svg` 等文件。单层或指定楼层时使用原文件名。用浏览器打开 SVG，或交给能看图的智能体。如需替换已有图纸，显式添加 `--overwrite`。没有看图能力时，Python 的 `house.visual_checks()` 也会返回带有路径、房间、家具和原因的清单。
+
+```python
+from dream import House
+
+house = House("北窗书房")
+room = house.add_floor().room("书房", 0, 0, 6, 5)
+room.door(3, 5).window(4.5, 0, "small")
+shelf = room.add(25).against("west").face("east")
+desk = room.add(26, 4.3, 1.15).face("south")
+chair = room.add(27).in_front_of(desk, gap=.3).face(desk)
+print("书柜模型旋转和实际正面", shelf.angle, shelf.facing)
+print(house.visual_checks())
+print(house.preview_2d("study.svg"))
+print(house.inspect().summary())
+```
+
+### 家具正面与待定位
+
+- `catalog.get(25).front` 是零旋转下的朝向，`direction_role` 解释参照面。87 组中 60 组有使用方向，包含座椅坐向、柜门、桌子的使用侧、床尾和运动器械的运动方向。部分斜放模型取近似角度。另 27 组无唯一正面，front 为 None，按造型需要用 rotate()。朝向不等于美观或可通行。
+- `item.face("south")` 也支持 north、east、west、角度、(x,z) 或同层已摆好的另一件家具。先靠墙再指定罗盘方向会保持墙距。面向具体目标时锁定当前位置，旋转后请复查越界。模型原始旋转角为 `item.angle`，当前正面为 `item.facing`，背面相反。
+- **V0.26 迁移**　加载旧 plan.json 不会自动改动任何角度。重新执行旧 Python 脚本时，`in_front_of` 现在沿参考家具实际正面摆放，无固定正面时沿模型角度摆放。要保持旧版逻辑，可显式传 `facing=other.angle`。
+- 不给坐标的 `room.add(25)` 将进入待定位，暂不出现在 room.items、图中家具和碰撞占地里。可检查 `room.pending`、`item.pending` 或 `house.pending_items()`。完成 move_to、center、corner、against、left_of、right_of、in_front_of、distribute 或 avoid 后计入布置，按完成定位的顺序保存。只执行 face、rotate 或 style 仍会等待定位。
+- 旧脚本如需放房间中心，请显式写 `room.add(25).center()`。取消待定位用 `item.discard()`。剩余未定位家具会触发 PENDING 提示并阻止保存和导出，以免丢失设计。
+
+### 平面图与风险提示
+
+- `house.preview_2d("review.svg", floor=1)` 返回写入路径列表。每层编号从 1 开始。图上按米绘制外框、房间尺寸、窗、共享门、栏杆、楼梯与挑空。编号对应侧栏中的本层家具清单。彩色小三角指示使用方向，侧栏箭头近似到八个方向。旋转框按模型宽深绘制，虚线框为碰撞检测包围框。狭小房间名称见侧栏。
+- 房间外形和门窗须先符合几何规则。可在有家具重叠、挡门或待定位时出图。对无效房间几何先调用 house.inspect()。超出图幅很远的家具请按验房报告坐标检查。
+- 红色为验房中需要复核的物件。琥珀色是额外风险，**不阻止导出**。朝墙表示从使用侧沿正面再留约 0.4 米就出了房间。遮窗依据外框距窗小于 0.55 米且家具高于窗台估算，细腿、灯罩与植物也可能触发。后续请结合实景判断。这些规则不负责自动寻路。
+- 如果要核对机读结果，使用 `house.visual_checks(floor=1)`。它不修改 JSON。验房汇总仍沿用 V0.25 的规则。
 
 ## 从零建房
 
@@ -63,11 +117,11 @@ else:
 
 - `catalog.search("复古", category="书房")` 检索编号、名称、风格、分类、标签和配色。空参数列出全部 87 组模型。用 `catalog.get(25)` 或完整中文名查看模型。属性有 id、name、category、style、tags、size、variants。size 为宽、高、深，variants 把款式键映射到中文名。
 - `catalog.materials["walls"]`、`["floors"]`、`["facades"]` 查询材质与色号。`catalog.fixtures` 查询门窗尺寸和栏杆。速查表及格式细节见 [AI_BUILD_GUIDE.md](AI_BUILD_GUIDE.md)。
-- 米制世界坐标，X 向右，Z 向下。房间矩形用左上角，家具用中心。角度为度，0° 的逻辑前方朝南，90° 朝东。模型的原始正面可能不同，需自行选择角度。
-- `room.add(10, x=2, z=3, angle=-35, variant="original", scale=1)` 精确放置并返回家具。省略 X、Z 时先放到房间外框中心，方便接着定位。缩放可显式给单值或三个方向的系数。用 `item.style("clay")` 换款，`item.rotate(90)` 设置绝对角度，`item.move_to(x,z,angle)` 移动，角度可省略。
+- 米制世界坐标，X 向右，Z 向下。房间矩形用左上角，家具用中心。角度为度，0° 的逻辑前方朝南，90° 朝东。模型原始正面不同，用 face 指定世界朝向。
+- `room.add(10, x=2, z=3, angle=-35, variant="original", scale=1)` 精确放置并返回家具。省略 X、Z 时先进入待定位。缩放可显式给单值或三个方向的系数。用 `item.style("clay")` 换款，`item.rotate(90)` 设置绝对角度，`item.move_to(x,z,angle)` 移动，角度可省略。
 - `item.against("north", gap=.15, fraction=.5)` 沿墙靠齐。矩形可用 north/east/south/west，或从 0 开始的墙序号。多边形使用墙序号。fraction 沿墙起点到终点增加。贴墙不改变朝向，先旋转再靠墙。
 - `item.corner("southeast")` 放到矩形房间角落。四角可选 northwest、northeast、southwest、southeast。`item.center()` 在最近靠齐的墙上居中，否则在外框中居中。
-- `item.left_of(bed, gap=.12).align(bed, "north")` 按平面图向左摆，并与床的北边对齐。right_of 向右。align 可按四边或中心轴 x/z 对齐。`in_front_of(sofa, gap=.45)` 跟随参照物角度，可用 facing 参数指定方向。间距基于旋转后的轴对齐占地框。斜向按投影留距。
+- `item.left_of(bed, gap=.12).align(bed, "north")` 按平面图向左摆，并与床的北边对齐。right_of 向右。align 可按四边或中心轴 x/z 对齐。`in_front_of(sofa, gap=.45)` 跟随参照物实际正面，可用 facing 参数指定方向。间距基于旋转后的轴对齐占地框。斜向按投影留距。
 - `room.distribute([a,b,c], axis="x", gap=.2, center=(3,2))` 让不同宽度的物件按给定顺序等间距排列，可选 z 轴。
 - 以上定位是一次性计算。移动参照物后，要重新执行依赖它的摆放语句。精确摆放和对齐允许临时碰撞，不自动改动其他物件。
 
@@ -89,6 +143,25 @@ else:
 
 找不到合适位置时，avoid 和 place 抛出 ValueError，原布置保持不变。可以换方向、调整目标或减小步长。有限采样无法保证找到每一个可行位置。不会自动缩放、删除、改款、挪动旁边家具或重画户型。
 
+### 找不到位置时
+
+```python
+from dream import House, SpaceError
+h = House("放置练习")
+room = h.add_floor().room("长屋", 0, 0, 2, 5)
+report = room.explain_space(7, angles=[0])
+print(report["message"])
+try:
+    sink = room.place(7)
+except SpaceError as exc:
+    print(exc.report["attempts"])
+    sink = room.place(7, angles=[90])
+```
+
+- `find_space` 保持原返回值，失败时为 None。最近一次查询的明细在 `room.last_space_report`。直接调用 `explain_space` 也可获取同一份结果。place 和 avoid 失败会抛出 SpaceError，兼容捕获 ValueError，详情见异常的 report。
+- attempts 按方向列出含墙距的 needX、needZ 及 shortX、shortZ，heightShort 为高度差，单位均为米。shortX 和 shortZ 比较的是房间外框。对凹形房间和已摆家具的复杂空间，外框足够不等于能放下。
+- blockers 指意向点与首个角度处的障碍。suggestion 可给出实际试算的其他角度，或在一个可行点估算能保留的间隔。结果是供选择的建议，不会自动执行。找不到候选时为 None。布局改变后须重新查询。
+
 ## 房屋与装修
 
 - `house.add_floor(height=3, facade="cedar", variant=0)` 从下往上建层。首层固定 2.85 米，楼上 2.5–4.5 米，步进 0.05 米。用 `House("屋名", roof={"kind":"hip","color":"moss","pitch":23})` 指定屋顶。
@@ -102,4 +175,4 @@ else:
 1. `report = house.inspect()` 调用内置的 V0.25 验房器。用 report.ready、report.issues 和 report.summary() 读取结果。结构无效时，先修复房间和门窗再查找空位。越界严重、跨墙时，可用面积没有可靠含义。
 2. `house.export("plan.json")` 会再次验房，只有零错误、零提醒才写入。失败抛出 InspectionError，可从异常的 report 属性查看细节。需要保留未完成设计时使用 `house.save_draft("draft.json")`。两种保存都默认拒绝覆盖文件，明确替换自己的工作副本时可传 overwrite=True。
 3. 对实际要交付的文件执行 `node inspect.cjs plan.json --json`，确认 ready 为 true。详见 [验房说明](INSPECTION.md)。交付这份 JSON 和最后一次验房结果。不要把示例冒充原创作品。
-4. 通过验房不代表已检查家具正面、所有窗景、完整动线或美观程度。若未打开编辑器，请注明未做实景验收。
+4. 通过验房不代表已检查家具正面、所有窗景、完整动线或美观程度。请注明已实际看过哪些实景图，区分工具包预览与编辑器验收。

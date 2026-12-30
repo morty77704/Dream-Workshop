@@ -53,7 +53,7 @@ class TestKit(unittest.TestCase):
         self.assertAlmostEqual(b.distance_to(a), 0.22)
         self.assertAlmostEqual(a.bounds()[1], b.bounds()[1])
         a.move_to(3, 3, 90)
-        b.in_front_of(a, 0.27)
+        b.in_front_of(a, 0.27, facing=90)
         self.assertAlmostEqual(b.distance_to(a), 0.27)
         self.assertGreater(b.x, a.x)
 

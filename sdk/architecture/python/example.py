@@ -25,8 +25,8 @@ def build():
     for x in (4.35, 7.65):
         living.window(x, 0, "small", True)
     kitchen.window(13, 2.7, "small").window(11.45, 6, "small")
-    bedroom.door(9, 1.5).door(9, 4.5, "passage").window(6, 6, "classic", True)
-    bath.window(11, 0, "small")
+    bedroom.door(9, 1.5).door(9, 4.5, "passage").window(5.3, 6, "classic", True)
+    bath.window(10.93, 0, "small")
     terrace.railing("south", "iron").railing("east", "iron")
 
     # 模型以实际占地框对齐，保留人工选择的造型和配色。
@@ -36,7 +36,7 @@ def build():
     tea = living.add(102, variant="walnut").in_front_of(sofa, gap=0.48)
     living.add(160, tea.x, tea.z, variant="coast")
     living.add(105, 7.98, 2.9, -50, "walnut")
-    living.add(166).corner("northwest")
+    living.add(166).corner("northwest").avoid()
     living.add(16, 7.7, 5.53, 180)
     living.add(164).corner("southwest").avoid()
 
@@ -56,8 +56,8 @@ def build():
     bedroom.add(111).in_front_of(bed, 0.08)
     bedroom.add(161, 6, 4.24)
     bedroom.add(110).corner("northwest")
-    bedroom.add(26, 7.56, 5.4, -90)
-    bedroom.add(27, 7.56, 4.46, 180, "tan")
+    desk = bedroom.add(26, 7.56, 5.4).face("north")
+    bedroom.add(27, 7.56, 4.46, variant="tan").face(desk)
 
     bath.flooring("octagon").wallpaper("tile", 1)
     bath.add(121).corner("northeast")
@@ -72,7 +72,7 @@ def build():
 
     # 楼梯间只指定意向位置，让工具在已知楼梯与门口附近选可用空位。
     hall.place(143, near=(2.6, 5.6))
-    hall.place(145, near=(2.51, 1.3), angles=[0, 90], variant="sage")
+    hall.add(145, variant="sage").face("west").against("east", fraction=0.22).avoid()
     gallery.place(165, near=(2.4, 5.55))
     return house
 

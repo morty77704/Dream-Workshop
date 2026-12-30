@@ -1,8 +1,10 @@
 # AI 创作入口
 
-## 用 Python 建造住宅
+## 用 Python 建造住宅并查看实景
 
-下载 [V0.26 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.26/Dream-Workshop-v0.26.zip)，解压后阅读 `START_HERE.md`。需要 Python 3.10+ 和 Node.js 18+，无须安装第三方依赖。进入包含 `dream.py` 的目录，运行 `python3 -B -X utf8 test_kit.py` 自检。若无法直接下载，请打开 [V0.26 发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.26)。
+下载 [V0.28 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.28/Dream-Workshop-v0.28.zip)，完整解压后阅读 `START_HERE.md`。若无法直接下载，请打开 [V0.28 发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.28)。建房与验房需要 Python 3.10+ 和 Node.js 18+。进入包含 `dream.py` 的目录，运行 `python3 -B -X utf8 test_kit.py` 自检。
+
+需要三维预览时，按[实景说明](sdk/architecture/python/RENDER_API.md)安装 Playwright 和 Chromium。调用 `house.render()` 生成外观和每层的 PNG，使用 `room.render(angle=15)` 检查局部。打开图片复查家具朝向、窗前遮挡和动线，修改后用同一视角复查。若无法看图，请在交付时说明。
 
 在同一目录编写自己的 Python 脚本，使用 `house.inspect()` 复查、`house.export("plan.json")` 导出。对交付文件执行 `node inspect.cjs plan.json --json` 并确认 ready 为 true。交付建房源码、最后的 plan.json 和验房结果。实景效果仍需在编辑器中核对。
 

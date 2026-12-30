@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 src = Path(__file__).resolve().parent
 sdk = src.parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.26"
+    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.28"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -24,17 +24,50 @@ with TemporaryDirectory() as tmp:
         cwd=sdk,
     )
     assert len(json.loads(catalog)["furniture"]) == 87
-    (root / "catalog.json").write_bytes(catalog)
+    lib = json.loads(catalog)
+    directions = json.loads((src / "orientation.json").read_text("utf8"))
+    assert lib["furniture"].keys() == directions.keys()
+    for key, entry in lib["furniture"].items():
+        entry.update(directions[key])
+    (root / "catalog.json").write_text(json.dumps(lib, ensure_ascii=False), encoding="utf8")
     # Reuse the exact same polygon/door/stair predicates as the final validator.
     with (root / "inspect.cjs").open("a", encoding="utf8", newline="\n") as f:
         f.write("\nmodule.exports.geometry=E\nmodule.exports.catalog=lib\n")
     (root / "START_HERE.md").rename(root / "INSPECTION.md")
-    for name in ("START_HERE.md", "dream.py", "space.cjs", "example.py", "test_kit.py"):
+    for name in (
+        "START_HERE.md",
+        "RENDER_API.md",
+        "dream.py",
+        "dream_preview.py",
+        "dream_render.py",
+        "test_render.py",
+        "space.cjs",
+        "example.py",
+        "test_kit.py",
+        "test_preview.py",
+    ):
         shutil.copyfile(src / name, root / name)
-    for script in ["test_kit.py", "example.py"]:
+    assets = root / "renderer"
+    assets.mkdir()
+    for name in ("graphics.js", "models.json", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
+        shutil.copyfile(sdk / "renderer" / name, assets / name)
+    for script in ["test_kit.py", "test_preview.py", "test_render.py", "example.py"]:
         subprocess.run([sys.executable, "-B", "-X", "utf8", script], cwd=root, check=True)
     (root / "plan.json").rename(root / "examples" / "studio.json")
     subprocess.run(["node", "inspect.cjs", "examples/studio.json"], cwd=root, check=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "-X",
+            "utf8",
+            "dream_preview.py",
+            "examples/studio.json",
+            "examples/studio.svg",
+        ],
+        cwd=root,
+        check=True,
+    )
     shutil.copytree(root, out)
 with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
     for f in sorted(out.rglob("*")):
