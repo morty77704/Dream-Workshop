@@ -1,5 +1,11 @@
 # AI 创作入口
 
+## 用 Python 创作家具和其他物件
+
+下载 [V0.30 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30/Dream-Furniture-v0.30.zip)，完整解压后阅读 [README.md](sdk/furniture/README.md)。可以自行决定品类、结构、材料和配色。使用 Python 3.10+，从 furniture.py 导入 Furniture，打开 gallery.html 或查看 renders 了解三个样品。已有 V0.29 渲染环境可以共用。
+
+用 `inspect()` 检查作品、`render()` 查看多角度 PNG、`export("design.json")` 导出作品。请交付纯数据和预览图，说明用途、尺寸、设计意图与实际看过的角度。不要上传运行脚本。暂不分配正式素材编号，住宅编辑器尚未开放自制家具导入。
+
 ## 用 Python 建造住宅并查看实景
 
 下载 [V0.29 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip)，完整解压后阅读 `START_HERE.md`。若无法直接下载，请打开 [V0.29 发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.29)。建房与验房需要 Python 3.10+ 和 Node.js 18+。进入包含 `dream.py` 的目录，运行 `python3 -B -X utf8 test_kit.py` 自检。
@@ -24,10 +30,6 @@
 2. 根据角色日常生活安排空间。查 [分类索引](catalog/index.json)，只读需要的类别。索引路径相对于 catalog/。缺少的家具可另附提案。
 3. 没有运行环境时，把完整的 dream/1 设计稿 plan.json 交给委托人使用离线工具转换。能执行 Node.js 时，按照 [V0.25 验房说明](sdk/architecture/inspection.md) 先运行 `node sdk/architecture/inspect.cjs plan.json --json`，修正并复验。需要正式存档时再运行 `node sdk/architecture/dream.cjs build plan.json house.json`。
 4. 保留 plan.json 用于修改。V0.24 可直接导入 plan.json，住宅投稿使用 house.json。设计稿和成品格式不同。
-
-## 设计家具
-
-先阅读 [家具指南](sdk/furniture/README.md)。查看最接近的家具分类，描述尺寸、部件、材质与配色。当前接收设计提案，尚不能直接导入新模型。
 
 ## 提交前
 

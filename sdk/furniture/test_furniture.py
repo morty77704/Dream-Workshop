@@ -1,0 +1,133 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+from examples import collection, PLACEMENTS
+from furniture import Furniture, gallery, inspect_data, snapshots
+
+
+def lamp():
+    m = Furniture("月光蘑菇", "庭院灯", None)
+    m.material("瓷", "#ddecce", "ceramic").material("灯罩", "#ea9a5c", "cloth")
+    m.rod("瓷", (0, 0, 0), (0, 0.36, 0), 0.07, 0.03)
+    m.ellipsoid("灯罩", (0.26, 0.16, 0.26), (0, 0.36, 0))
+    return m
+
+
+class Objects(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.t = Path(self.folder.name)
+
+    def test_roundtrip(self):
+        for i, m in enumerate(collection()):
+            r = m.inspect()
+            self.assertTrue(r["ok"])
+            self.assertFalse(r["warnings"])
+            f = m.export(self.t / f"{i}.json")
+            obj = Furniture.load(f)
+            self.assertEqual(r, obj.inspect())
+            self.assertEqual(obj.data, json.loads(f.read_text("utf8")))
+            with self.assertRaises(FileExistsError):
+                obj.export(f)
+            obj.export(f, overwrite=True)
+
+    def test_shapes(self):
+        parts = [p for m in collection() for p in m.data["parts"]]
+        self.assertEqual(
+            {p["shape"] for p in parts}, {"ellipsoid", "box", "tube", "lathe", "rod", "extrude"}
+        )
+
+    def test_props(self):
+        m = lamp()
+        self.assertEqual(m.inspect()["size"], [0.26, 0.44, 0.26])
+        self.assertIsNone(m.data["front"])
+        m.palette("清夜", {"瓷": "#194531"})
+        m.repeat("灯罩", (0.35, 0, 0), count=4)
+        self.assertTrue(m.inspect()["warnings"])
+        self.assertEqual(len(m.data["parts"]), 5)
+
+    def test_mirror(self):
+        m = Furniture("一对", "摆件")
+        m.add(lamp(), (0.4, 0, 0.2))
+        for n in ("瓷", "灯罩"):
+            m.repeat(n, mirror="x")
+        self.assertEqual(m.inspect()["size"], [1.06, 0.44, 0.26])
+        self.assertEqual(m.data["parts"][2]["center"], [-0.4, 0, 0.2])
+
+    def test_reuse(self):
+        a, b = lamp(), lamp()
+        b.material("瓷", "#000000")
+        with self.assertRaises(ValueError):
+            a.add(b)
+        a.add(b, (-1, 0, 0), "副灯")
+        self.assertIn("副灯瓷", a.data["materials"])
+        self.assertEqual(a.inspect()["parts"], 4)
+        self.assertEqual(len(b.data["parts"]), 2)
+
+    def test_rejection(self):
+        for change in [
+            dict(shape="eval"),
+            dict(center=[0, float("nan"), 1]),
+            dict(material="不存在"),
+            dict(onload="bad"),
+            dict(radius=-1),
+            dict(start=(0, 0.36, 0)),
+            dict(rotate=[0, None, 0]),
+        ]:
+            m = lamp()
+            m.data["parts"][0].update(change)
+            with self.assertRaises(ValueError):
+                m.export(self.t / "bad.json")
+        self.assertFalse((self.t / "bad.json").exists())
+
+    def test_limits(self):
+        for n in (None, [], {}, "shell", {"format": "dream/1"}):
+            self.assertFalse(inspect_data(n)["ok"])
+        m = lamp()
+        m.data["parts"] *= 301
+        self.assertFalse(m.inspect()["ok"])
+        m = lamp()
+        m.repeat("灯罩", (0, 0.001, 0), count=350)
+        self.assertFalse(m.inspect()["ok"])
+        m = lamp().palette("mist", {"missing": "#e7d299"})
+        self.assertFalse(m.inspect()["ok"])
+
+    def test_payload(self):
+        m = lamp()
+        m.data["name"] = "</script><script>BAD_REQUEST</script>"
+        html = m.preview(self.t / "preview.html").read_text("utf8")
+        self.assertNotIn("BAD_REQUEST", html)
+        self.assertNotIn("__DATA__", html)
+        self.assertNotIn("/*VIEWER*/", html)
+
+    @unittest.skipUnless(os.getenv("DREAM_TEST_WEBGL") == "1", "optional browser")
+    def test_render(self):
+        items = collection()
+        fresh = [Furniture.load(m.export(self.t / f"{i}.json")) for i, m in enumerate(items)]
+        result = snapshots(
+            fresh,
+            self.t,
+            [
+                ("set", -1, 23, 20, "原色"),
+                ("white", -1, 23, 20, "月白"),
+                ("tea", 0, 25, 22, "原色"),
+                ("seat", 1, 30, 15, "梅子"),
+                ("chest", 2, 0, 0, "原色"),
+            ],
+            640,
+            512,
+            placements=PLACEMENTS,
+        )
+        self.assertEqual(len({f.read_bytes() for f in result}), 5)
+        self.assertTrue(all(f.stat().st_size > 8000 for f in result))
+        files = lamp().render(self.t / "lamp", width=400, height=400)
+        self.assertEqual(len(files), 5)
+        self.assertTrue(all(f.read_bytes().startswith(b"\x89PNG") for f in files))
+
+
+if __name__ == "__main__":
+    unittest.main()

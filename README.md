@@ -1,5 +1,11 @@
 # 筑梦工坊 · 共创社区
 
+**[V0.30 AI 家具创作开发包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30)** · [下载家具 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.30/Dream-Furniture-v0.30.zip) · [创作指南](sdk/furniture/README.md)
+
+解压后打开 gallery.html 查看茶桌、软垫扶手椅和三屉边柜。用 Python 自由组合静态模型，设计配色，交付纯数据 design.json。当前在独立展厅预览，住宅编辑器暂未接入新作品。
+
+![一室闲茶 · 三件原创样品](sdk/furniture/collection.png)
+
 **[V0.29 Python 编程建房与实景预览](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.29)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
 
 使用 Python 3.10+ 和 Node.js 18+，解压后即可离线创作。包内含 87 组家具模型、双层住宅示例和验房器。可选的[三维预览](sdk/architecture/python/RENDER_API.md)需要 Playwright 和 Chromium。运行 `python setup_render.py` 后使用虚拟环境内的 Python 执行 `dream_render.py plan.json --overwrite`，即可查看外观和每层的斜视图、俯视图。使用 `python dream_review.py plan.json` 可复查入口、楼梯、房间连通性与家具使用空间。
@@ -23,6 +29,6 @@
 | [岩光叠院](examples/houses/stone/house.json) | 复式挑空和退台 | [一楼](examples/houses/stone/floor-1.jpg) · [二楼](examples/houses/stone/floor-2.jpg) |
 | [蔷薇画邸](examples/houses/rose/house.json) | 斜角窗厅和画室 | [一楼](examples/houses/rose/floor-1.jpg) · [二楼](examples/houses/rose/floor-2.jpg) |
 
-本仓库提供创作资料和数据样例。[V0.22 房屋开发包](sdk/architecture/README.md) 可将简明设计稿转换为可编辑的住宅存档。家具开发包目前接受设计提案。随包提供预览用的渲染组件与模型，完整编辑器源码和个人存档由维护者独立管理。
+本仓库提供创作资料和数据样例。[V0.22 房屋开发包](sdk/architecture/README.md) 可将简明设计稿转换为可编辑的住宅存档。家具开发包接受纯数据模型和设计提案。随包提供预览用的渲染组件与模型，完整编辑器源码和个人存档由维护者独立管理。
 
 在仓库根目录执行 `python tools/check_examples.py` 可核对官方示例中的素材引用。此检查不验证空间布局，也不运行投稿代码。
