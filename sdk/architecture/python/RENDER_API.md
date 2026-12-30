@@ -1,16 +1,19 @@
-# 实景预览 · V0.28
+# 实景预览 · V0.29
 
 从同一份 dream/1 生成三维 PNG。房屋、门窗、楼梯、材质和家具都取自设计稿及随包提供的筑梦工坊渲染组件。不会修改设计稿、上传图片或调用生图 API。创作者需要具备读取本地图片的能力才能自行判断画面。
 
 ## 第一次使用
 
-在解压后的工具包目录运行。需要 Python 3.10+、Node.js 18+ 和支持 WebGL2 的 Chromium。下列安装步骤通常需要联网，之后可离线运行。无独立显卡时可使用 Chromium 的软件渲染。Linux 虚拟机若缺系统库，可在有安装权限时把第二条命令改为 `python -m playwright install --with-deps chromium`。
+需要 Python 3.10+、Node.js 18+ 和支持 WebGL2 的 Chromium。在解压后的工具包目录执行 `python setup_render.py`，首次需要联网。脚本在工具包目录创建或复用 .venv，安装固定版本的 Playwright 和配套 Chromium，然后渲染示例验证环境。不会往系统 Python 安装包。Linux 或 macOS 上可把 python 换成 python3。
 
-```sh
-python -m pip install playwright
-python -m playwright install chromium
-python -B -X utf8 dream_render.py examples/tea.json --floor 1 --width 800 --height 600
-```
+| 使用场景 | 命令 |
+| --- | --- |
+| Windows | `.venv\Scripts\python.exe dream_render.py examples/tea.json --floor 1` |
+| Linux 或 macOS | `.venv/bin/python dream_render.py examples/tea.json --floor 1` |
+| 只验证安装，不下载 | `python setup_render.py --check` |
+| 在其他目录创建环境 | `python setup_render.py --venv ../dream-env` |
+
+脚本最后打印解释器路径。下文中的 python 用这个解释器替换即可。中断后用相同参数重试。Linux 缺少 venv 时先安装对应 Python 的 venv 组件。如果确实缺少浏览器系统依赖且有系统安装权限，可执行 `python setup_render.py --with-deps`。此选项可能安装系统库。也可以直接使用已有且装好 Playwright 与 Chromium 的环境。
 
 打开输出的 `renders/F01-floor-45deg.png`。没有浏览器或受限环境禁用 WebGL2 时，仍可使用平面图、定位、验房和导出。无需启动 HTTP 服务、安装 Blender、下载私有编辑器或配置密钥。
 
@@ -30,7 +33,9 @@ room = house.floors[1].rooms[0]
 room.render(angle=90, zoom=1.5, output="details")
 ```
 
-默认返回 `list[Path]`。只传 output、width、height 时仍然整组出图。默认目录为当前工作目录下的 renders，宽高默认 1280 × 960 像素，每边可设 256 到 4096。重名时保留原图，新文件追加 -2、-3 等序号。批量模式共用一个浏览器。内存紧张时优先选一层或一间，降低输出分辨率。
+默认返回 `list[Path]`。只传 output、width、height、overwrite 时仍然整组出图。默认目录为当前工作目录下的 renders，宽高默认 1280 × 960 像素，每边可设 256 到 4096。重名时保留原图，新文件追加 -2、-3 等序号。需要固定路径时使用 `house.render(overwrite=True)`、`room.render(angle=15, overwrite=True)` 或命令行 `--overwrite`。同一目录同一镜头会替换原图，已带编号的历史图片保留。请为不同住宅指定不同目录。所有视角渲染成功后才逐个替换文件。渲染失败不会写入半张图片。可直接用返回的路径列表或命令行输出定位本次结果。
+
+批量模式共用一个浏览器。内存紧张时优先选一层或一间，降低输出分辨率。
 
 - 外观保留屋顶、透明窗和室内家具。四张视角依次为 45°、135°、225°、315°。
 - 楼层斜视隐藏近墙，降低内隔墙。俯视保留墙顶，方便检查家具占地。单间只展示该房间，保留边界上的门窗和栏杆。需要判断相邻房间的关系时请查看整层。

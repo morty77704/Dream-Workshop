@@ -1,4 +1,4 @@
-# 筑梦工坊 V0.28 · Python 编程建房工具包
+# 筑梦工坊 V0.29 · Python 编程建房工具包
 
 给能在虚拟机里执行代码的创作者。自行决定户型、生活动线、家具款式和摆放意图。可以从空地开始，也可以继续编辑已有的 `dream/1` 设计稿。交付的文件仍叫 `plan.json`，可直接拖入筑梦工坊 V0.24。
 
@@ -17,17 +17,37 @@ node inspect.cjs plan.json --json
 
 `example.py` 生成双层《雨后画舍》。如果工作目录已有 plan.json，示例会拒绝覆盖。也可以直接验收 `examples/studio.json`。请把自己的 Python 脚本放在 dream.py 同目录，使用不同的工作文件名。文件路径相对运行命令时的目录。
 
-## V0.28 实景预览
-
-想先看一间房的效果，可以在虚拟机中执行以下命令。安装依赖后可离线使用。
+## V0.29 先查动线，再看实景
 
 ```sh
-python3 -m pip install playwright
-python3 -m playwright install chromium
-python3 dream_render.py examples/tea.json --floor 1
+python3 dream_review.py examples/studio.json
+python3 setup_render.py
+.venv/bin/python dream_render.py examples/tea.json --floor 1 --overwrite
 ```
 
-打开输出 PNG 查看。为自己的住宅调用 `house.render()` 可生成四面外观和每层的斜视、俯视。用 `room.render(angle=15)` 检查局部，调整后用同一机位对比。详见 [实景预览与接口](RENDER_API.md)。
+Windows 下第三条改用 `.venv\Scripts\python.exe dream_render.py examples/tea.json --floor 1 --overwrite`。第一条只需 Python 和 Node.js。第二条在工具包目录创建或复用 .venv，安装 Playwright 和 Chromium 并自动试渲染。后续直接使用虚拟环境中的 Python，无需每次安装。安装失败时可重试，详见[安装与实景预览](RENDER_API.md)。
+
+`python3 dream_review.py plan.json` 返回 JSON 数组，可加 `--floor 2`。脚本里调用 `house.visual_checks()`。每条保留 floor、room、item、path、tags，另有 code、message、hint、severity。房屋级问题可能没有对应家具，item 为空字符串。几何错误优先按 path 和 hint 修复，相关楼层无法分析时暂缓整屋连通性判断，修复后再检查。命令行发现 error 时退出码为 1，仅有 advice 时为 0。最终交付仍须执行验房。
+
+| 代码 | 怎么判断 |
+| --- | --- |
+| NO_ENTRANCE | 一楼没有只在一侧连接房间的门或门洞。共墙门连接两间房，窗和栏杆不能通行 |
+| NO_STAIR | 相邻楼层没有可用楼梯。挑空不连通楼层 |
+| ISOLATED_ROOM / UNREACHABLE_ROOM | 孤立房间或从任一一楼入口都到不了的区域。整屋没有入口时，按最大连通区域比较 |
+| FRONT_SPACE | 检查柜门抽屉类家具、黑胶柜、双列高书柜和部分洗手台。按模型正面中心保留深 0.60 米、宽不超过 0.60 米的区域，blockers 列出边界、其他家具或楼梯与挑空预留区。忽略地毯 |
+| ITEM_REVIEW | 遮窗、朝墙等家具标记，详见 tags |
+
+这是设计建议，不改变原来的验房和导出条件。连通性只检查房间、门与楼梯之间的关系。通往天井的门也可能被视为入口。未模拟人行路线、柜门转动或实际人体尺寸。房屋用途不同，可自行取舍。
+
+```python
+from dream import House
+house = House.load("examples/studio.json")
+for issue in house.visual_checks():
+    print(issue["code"], issue["path"], issue["message"], issue["hint"])
+# 使用已安装渲染环境的 Python 运行
+paths = house.render(output="review", overwrite=True)
+print(*paths, sep="\n")
+```
 
 ## 平面预览与布局
 

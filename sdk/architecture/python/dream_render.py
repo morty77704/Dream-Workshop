@@ -21,7 +21,13 @@ def _cameras(camera, counts, batch):
                 yield dict(view=view, floor=floor, roomIndex=None, angle=angle, zoom=1)
         return
 
-    if not isinstance(camera, dict) or set(camera) != {"view", "floor", "roomIndex", "angle", "zoom"}:
+    if not isinstance(camera, dict) or set(camera) != {
+        "view",
+        "floor",
+        "roomIndex",
+        "angle",
+        "zoom",
+    }:
         raise ValueError("请使用 render_request() 提供完整镜头参数")
     view, floor, index = camera["view"], camera["floor"], camera["roomIndex"]
     if view not in ("exterior", "floor", "top", "room"):
@@ -56,8 +62,7 @@ def _capture(data, cameras, width, height, staging):
     try:
         from playwright.sync_api import sync_playwright, Error
     except ImportError as exc:
-        raise RuntimeError("请先运行 python -m pip install playwright 和 "
-                           "python -m playwright install chromium") from exc
+        raise RuntimeError("请先运行 python setup_render.py，再用虚拟环境中的 Python 运行") from exc
 
     try:
         with sync_playwright() as pw:
@@ -72,23 +77,32 @@ def _capture(data, cameras, width, height, staging):
                     raise RuntimeError("WebGL2 初始化失败 " + errors[0])
                 page.evaluate("data => window.initDream(data)", data)
                 for camera in cameras:
-                    encoded = page.evaluate("options => window.renderDream(options)",
-                                            dict(camera=camera, width=width, height=height))
+                    encoded = page.evaluate(
+                        "options => window.renderDream(options)",
+                        dict(camera=camera, width=width, height=height),
+                    )
                     if not encoded or errors:
                         raise RuntimeError("渲染失败 " + str(errors[:1]))
                     raw = base64.b64decode(encoded, validate=True)
-                    if not raw.startswith(b"\x89PNG\r\n\x1a\n") or raw[16:24] != struct.pack(">II", width, height):
+                    if not raw.startswith(b"\x89PNG\r\n\x1a\n") or raw[16:24] != struct.pack(
+                        ">II", width, height
+                    ):
                         raise RuntimeError("PNG 尺寸或格式异常")
                     (staging / _filename(camera)).write_bytes(raw)
             finally:
                 browser.close()
     except Error as exc:
-        raise RuntimeError("请检查 Chromium、WebGL2 和系统依赖。可运行 "
-                           "python -m playwright install chromium 或使用 preview_2d()。\n"
-                           + str(exc)[:900]) from exc
+        raise RuntimeError(
+            "请检查 Chromium、WebGL2 和系统依赖。可运行 "
+            "python setup_render.py 或使用 preview_2d()。\n" + str(exc)[:900]
+        ) from exc
 
 
-def _save(src, out):
+def _save(src, out, overwrite=False):
+    if overwrite:
+        target = out / src.name
+        src.replace(target)
+        return target
     # Never silently overwrite a previous design iteration.
     i = 1
     while True:
@@ -101,7 +115,7 @@ def _save(src, out):
             i += 1
 
 
-def render(request, output="renders", *, width=1280, height=960, batch=False):
+def render(request, output="renders", *, width=1280, height=960, batch=False, overwrite=False):
     """Compile once, then share one offline Chromium context across views."""
     if not isinstance(request, dict) or request.get("format") != "dream-render/1":
         raise ValueError("需要 dream-render/1 请求")
@@ -116,19 +130,27 @@ def render(request, output="renders", *, width=1280, height=960, batch=False):
     data["models"] = {key: library[key] for key in ids}
     del library
     out = Path(output)
-    with TemporaryDirectory() as temp:
+    if type(overwrite) is not bool:
+        raise ValueError("overwrite 必须是布尔值")
+    # Same volume for atomic replacement, after all frames have succeeded.
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out) as temp:
         staging = Path(temp)
         _capture(data, cameras, width, height, staging)
-        out.mkdir(parents=True, exist_ok=True)
-        return [_save(staging / _filename(c), out) for c in cameras]
+        return [_save(staging / _filename(c), out, overwrite) for c in cameras]
 
 
 def main():
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="从 dream/1 或 dream-render/1 生成离线实景 PNG")
     parser.add_argument("plan", type=Path)
     parser.add_argument("--output", "-o", default="renders", help="输出目录")
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=960)
+    parser.add_argument(
+        "--overwrite", action="store_true", help="按镜头文件名替换同名图，默认保留历史"
+    )
     parser.add_argument("--floor", type=int, help="楼层号，从 1 开始")
     parser.add_argument("--room", type=int, help="本层 rooms 下标，从 0 开始")
     parser.add_argument("--view", choices=["exterior", "floor", "top", "room"])
@@ -136,7 +158,7 @@ def main():
     parser.add_argument("--zoom", type=float)
     args = vars(parser.parse_args())
     path = args.pop("plan")
-    options = {k: args.pop(k) for k in ("output", "width", "height")}
+    options = {k: args.pop(k) for k in ("output", "width", "height", "overwrite")}
     camera = {k: v for k, v in args.items() if v is not None}
     try:
         data = json.loads(path.read_text("utf-8-sig"))
@@ -157,7 +179,15 @@ def main():
             paths = house.render(**options, **camera)
         for saved in paths:
             print(saved)
-    except (OSError, ValueError, RuntimeError, KeyError, TypeError, IndexError, AttributeError) as exc:
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        KeyError,
+        TypeError,
+        IndexError,
+        AttributeError,
+    ) as exc:
         parser.error(str(exc))
 
 

@@ -2,9 +2,11 @@
 
 ## 用 Python 建造住宅并查看实景
 
-下载 [V0.28 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.28/Dream-Workshop-v0.28.zip)，完整解压后阅读 `START_HERE.md`。若无法直接下载，请打开 [V0.28 发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.28)。建房与验房需要 Python 3.10+ 和 Node.js 18+。进入包含 `dream.py` 的目录，运行 `python3 -B -X utf8 test_kit.py` 自检。
+下载 [V0.29 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip)，完整解压后阅读 `START_HERE.md`。若无法直接下载，请打开 [V0.29 发布页](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.29)。建房与验房需要 Python 3.10+ 和 Node.js 18+。进入包含 `dream.py` 的目录，运行 `python3 -B -X utf8 test_kit.py` 自检。
 
-需要三维预览时，按[实景说明](sdk/architecture/python/RENDER_API.md)安装 Playwright 和 Chromium。调用 `house.render()` 生成外观和每层的 PNG，使用 `room.render(angle=15)` 检查局部。打开图片复查家具朝向、窗前遮挡和动线，修改后用同一视角复查。若无法看图，请在交付时说明。
+用 `python dream_review.py plan.json` 检查一楼入口、房间和楼梯连通性、柜门前的空位。几何错误会列出路径和修复建议。使用 `house.render(overwrite=True)` 可固定每个视角的图片路径。
+
+需要三维预览时，按[实景说明](sdk/architecture/python/RENDER_API.md)运行 `python setup_render.py` 自动安装依赖。用虚拟环境里的 Python 调用 `house.render()` 生成外观和每层的 PNG，使用 `room.render(angle=15)` 检查局部。打开图片复查家具朝向、窗前遮挡和动线，修改后用同一视角复查。若无法看图，请在交付时说明。
 
 在同一目录编写自己的 Python 脚本，使用 `house.inspect()` 复查、`house.export("plan.json")` 导出。对交付文件执行 `node inspect.cjs plan.json --json` 并确认 ready 为 true。交付建房源码、最后的 plan.json 和验房结果。实景效果仍需在编辑器中核对。
 

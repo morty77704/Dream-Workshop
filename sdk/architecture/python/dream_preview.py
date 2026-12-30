@@ -87,6 +87,12 @@ def review(house, floor, report=None):
         for k, o in enumerate(r.items):
             if near_wall(o):
                 flag((r.index, k), "朝墙")
+    from dream_review import access, door_sides
+    spec["entries"] = [door for door in spec["doors"] if floor == 1 and door_sides(level,door).count(None) == 1]
+    spec["blocked"] = access(level, spec)
+    for key, barriers in spec["blocked"].items():
+        if barriers != ["房间边界"] or "朝墙" not in risks.get(key, []):
+            flag(key, "操作受阻")
     return spec, risks
 
 
@@ -150,7 +156,11 @@ def sheet(house, floor, report):
         15,
         "#58746b",
     )
-    txt(986, 52, "筑梦工坊    /    V0.28", 15, INK, True, "end")
+    if floor == 1:
+        count = len(spec["entries"])
+        txt(676, 79, f"一楼入口 {count} 处" if count else "未找到一楼外门或门洞",
+            15, TEAL if count else AMBER, True, "middle")
+    txt(986, 52, "筑梦工坊    /    V0.29", 15, INK, True, "end")
     txt(986, 78, "平面预览     ·     每格 1 m", 14, "#627b73", False, "end")
     out('<path d="M1030 78L1042 48L1054 78L1042 71Z" fill="#20594c"/>')
     txt(1042, 41, "北", 13, INK, True, "middle")
@@ -186,7 +196,7 @@ def sheet(house, floor, report):
             f'<polygon points="{poly(ps)}" stroke="#a67740" stroke-dasharray="4 3" fill="#f2ca83" fill-opacity=".18"/>'
         )
         line(pt(*a), pt(*b), "#fffefa", 7)
-        line(pt(*a), pt(*b), "#b3814c", 1.7, 'stroke-dasharray="5 4"')
+        line(pt(*a), pt(*b), TEAL if door in spec["entries"] else "#b3814c", 1.7, 'stroke-dasharray="5 4"')
     for win in spec["windows"]:
         a, b = pt(*win["a"]), pt(*win["b"])
         line(a, b, "#468ba9", 8)
@@ -261,7 +271,7 @@ def sheet(house, floor, report):
 
     def tone(j, k):
         issues = risks.get((j, k), [])
-        if any(v not in ("遮窗", "朝墙") for v in issues):
+        if any(v not in ("遮窗", "朝墙", "操作受阻") for v in issues):
             return RED
         return AMBER if issues else TEAL
 
@@ -356,7 +366,7 @@ def sheet(house, floor, report):
             ("门前净空", "#b3814c"),
             ("窗户", "#468ba9"),
             ("家具正面 ▸", TEAL),
-            ("朝墙 / 遮窗", AMBER),
+            ("朝墙 / 遮窗 / 操作受阻", AMBER),
             ("需复查", RED),
         ]
     ):

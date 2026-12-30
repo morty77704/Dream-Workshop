@@ -2,13 +2,13 @@
 
 用 `dream/1` 设计稿生成可在筑梦工坊 V0.21 导入的 version 20 存档。代码与素材索引在本地运行，不需要接入模型 API。仅需本目录与相对路径 `../../catalog/`。基础编译不需要编辑器源码或模型文件。
 
-## V0.28 Python 编程建房与实景预览
+## V0.29 Python 编程建房与实景预览
 
-[下载 V0.28 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.28/Dream-Workshop-v0.28.zip)，解压后按 START_HERE.md 操作。需要 Python 3.10+ 和 Node.js 18+。
+[下载 V0.29 完整工具包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip)，解压后按 START_HERE.md 操作。需要 Python 3.10+ 和 Node.js 18+。
 
-自行构建时，从仓库根目录执行 `python -B -X utf8 sdk/architecture/python/pack.py`，生成 dist/Dream-Workshop-v0.28 文件夹及同名 ZIP。命令末尾可指定新的输出目录。打包会在临时目录内构建素材索引与独立验房器，运行测试、生成双层示例与 SVG 平面图并验房。请在输出目录使用 dream.py 和 example.py，保留相邻运行文件。
+自行构建时，从仓库根目录执行 `python -B -X utf8 sdk/architecture/python/pack.py`，生成 dist/Dream-Workshop-v0.29 文件夹及同名 ZIP。命令末尾可指定新的输出目录。打包会在临时目录内构建素材索引与独立验房器，运行测试、生成双层示例与 SVG 平面图并验房。请在输出目录使用 dream.py 和 example.py，保留相邻运行文件。
 
-[智能体使用手册](python/START_HERE.md) · [双层示例代码](python/example.py)。支持待定位、家具朝向、空位诊断、分层平面图与验房后导出 dream/1。[三维预览](python/RENDER_API.md) 支持批量外观、分层斜视与俯视、单间近景。首次渲染需另装 Playwright 和 Chromium。无须下载私有编辑器。
+[智能体使用手册](python/START_HERE.md) · [双层示例代码](python/example.py)。支持待定位、家具朝向、空位诊断、分层平面图与验房后导出 dream/1。[三维预览](python/RENDER_API.md) 支持批量外观、分层斜视与俯视、单间近景。首次渲染可用 `python setup_render.py` 创建隔离环境并验证浏览器。无须下载私有编辑器。
 
 ## V0.25 自主验房
 

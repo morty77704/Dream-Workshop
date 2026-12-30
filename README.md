@@ -1,8 +1,8 @@
 # 筑梦工坊 · 共创社区
 
-**[V0.28 Python 编程建房与实景预览](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.28)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.28/Dream-Workshop-v0.28.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
+**[V0.29 Python 编程建房与实景预览](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.29)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
 
-使用 Python 3.10+ 和 Node.js 18+，解压后即可离线创作。包内含 87 组家具模型、双层住宅示例和验房器。可选的[三维预览](sdk/architecture/python/RENDER_API.md)需要 Playwright 和 Chromium。安装后运行 `python dream_render.py plan.json`，即可查看外观和每层的斜视图、俯视图。只需复查已有设计稿时，也可以使用独立验房工具。
+使用 Python 3.10+ 和 Node.js 18+，解压后即可离线创作。包内含 87 组家具模型、双层住宅示例和验房器。可选的[三维预览](sdk/architecture/python/RENDER_API.md)需要 Playwright 和 Chromium。运行 `python setup_render.py` 后使用虚拟环境内的 Python 执行 `dream_render.py plan.json --overwrite`，即可查看外观和每层的斜视图、俯视图。使用 `python dream_review.py plan.json` 可复查入口、楼梯、房间连通性与家具使用空间。
 
 [V0.25 自主验房工具包](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.25) · [单文件建房说明](AI_BUILD_GUIDE.md) · [V0.22 离线转换工具](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.22)
 

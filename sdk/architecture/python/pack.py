@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 src = Path(__file__).resolve().parent
 sdk = src.parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.28"
+    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.29"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -38,6 +38,9 @@ with TemporaryDirectory() as tmp:
         "START_HERE.md",
         "RENDER_API.md",
         "dream.py",
+        "dream_review.py",
+        "test_review.py",
+        "setup_render.py",
         "dream_preview.py",
         "dream_render.py",
         "test_render.py",
@@ -51,7 +54,7 @@ with TemporaryDirectory() as tmp:
     assets.mkdir()
     for name in ("graphics.js", "models.json", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
         shutil.copyfile(sdk / "renderer" / name, assets / name)
-    for script in ["test_kit.py", "test_preview.py", "test_render.py", "example.py"]:
+    for script in ["test_kit.py", "test_preview.py", "test_render.py", "test_review.py", "example.py"]:
         subprocess.run([sys.executable, "-B", "-X", "utf8", script], cwd=root, check=True)
     (root / "plan.json").rename(root / "examples" / "studio.json")
     subprocess.run(["node", "inspect.cjs", "examples/studio.json"], cwd=root, check=True)

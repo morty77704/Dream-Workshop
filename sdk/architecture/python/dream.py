@@ -1,4 +1,4 @@
-"""Dream Workshop 0.28 — an offline Python interface for dream/1 plans."""
+"""Dream Workshop 0.29 — an offline Python interface for dream/1 plans."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from typing import NamedTuple
 
-__version__ = "0.28"
+__version__ = "0.29"
 _ROOT = Path(__file__).resolve().parent
 _RUGS = {160, 161, 162}
 _SIDES = ("north", "east", "south", "west")
@@ -211,25 +211,10 @@ class House:
             raise ValueError("还有家具待定位，请先放置或 discard()，不会静默丢弃")
 
     def visual_checks(self, floor=None):
-        """Non-blocking annotations for preview and AI review."""
-        from dream_preview import review
+        """Return advisory rows and diagnostics even for incomplete layouts."""
+        from dream_review import visual_checks
 
-        report = self.inspect()
-        result = []
-        for n in range(1, len(self.floors) + 1) if floor is None else [floor]:
-            _, risks = review(self, n, report)
-            for (j, k), tags in sorted(risks.items()):
-                r = self.floors[n - 1].rooms[j]
-                result.append(
-                    {
-                        "floor": n,
-                        "room": r.data.get("name", ""),
-                        "item": r.items[k].model.name,
-                        "path": f"levels[{n-1}].rooms[{j}].items[{k}]",
-                        "tags": tags,
-                    }
-                )
-        return result
+        return visual_checks(self, floor)
 
     def preview_2d(self, path="preview.svg", *, floor=None, overwrite=False):
         """One SVG per level. Floor numbers begin at 1, and omit unplaced objects."""
@@ -238,7 +223,7 @@ class House:
         return preview(self, path, floor=floor, overwrite=overwrite)
 
     def render_request(self, *, floor=None, room=None, view=None, angle=None, zoom=1):
-        """V0.28 adapter input. Never embeds code, geometry or file paths."""
+        """V0.29 adapter input. Never embeds code, geometry or file paths."""
         self._require_placed()
         if not self.floors:
             raise ValueError("请至少创建一层")
@@ -274,14 +259,14 @@ class House:
             },
         }
 
-    def render(self, *, renderer=None, output="renders", width=1280, height=960, **camera):
+    def render(self, *, renderer=None, output="renders", width=1280, height=960, overwrite=False, **camera):
         """Return a list of PNG paths, or the return value of your adapter."""
         request = self.render_request(**camera)
         if renderer is not None:
             return renderer(request)
         from dream_render import render
 
-        return render(request, output, width=width, height=height, batch=not camera)
+        return render(request, output, width=width, height=height, batch=not camera, overwrite=overwrite)
 
     def inspect(self):
         report = Report(_run("inspect.cjs", ["-", "--json"], self.data))
