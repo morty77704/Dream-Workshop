@@ -163,7 +163,7 @@ def sheet(house, floor, report):
         count = len(spec["entries"])
         txt(676, 79, f"一楼入口 {count} 处" if count else "未找到一楼外门或门洞",
             15, TEAL if count else AMBER, True, "middle")
-    txt(986, 52, "筑梦工坊    /    V0.29", 15, INK, True, "end")
+    txt(986, 52, "筑梦工坊    /    V0.36", 15, INK, True, "end")
     txt(986, 78, "平面预览     ·     每格 1 m", 14, "#627b73", False, "end")
     out('<path d="M1030 78L1042 48L1054 78L1042 71Z" fill="#20594c"/>')
     txt(1042, 41, "北", 13, INK, True, "middle")
@@ -174,11 +174,15 @@ def sheet(house, floor, report):
         rect((ll,tt,rr,bb), f'fill="{colors[lot.get("ground","grass")]}" stroke="#536b56" stroke-width="2"')
         for p in lot.get("patches", []):
             x,z,w1,d1=p["x"],p["z"],p["w"],p["d"]
+            cx,cy=pt(x,z)
+            # Three.js rotates around +Y. The SVG vertical axis follows world +Z.
+            out(f'<g transform="rotate({-p.get("angle",0)} {cx} {cy})">')
             if p.get("shape")=="ellipse":
-                cx,cy=pt(x,z);out(f'<ellipse cx="{cx}" cy="{cy}" rx="{w1*scale/2}" ry="{d1*scale/2}" fill="{colors[p["material"]]}"/>')
+                out(f'<ellipse cx="{cx}" cy="{cy}" rx="{w1*scale/2}" ry="{d1*scale/2}" fill="{colors[p["material"]]}"/>')
             else:rect((x-w1/2,z-d1/2,x+w1/2,z+d1/2),f'fill="{colors[p["material"]]}"')
+            out("</g>")
         for o in lot.get("objects",[]):
-            x,z=pt(o["x"],o["z"]);out(f'<ellipse cx="{x}" cy="{z}" rx="{o.get("w",1)*scale/2}" ry="{o.get("d",1)*scale/2}" fill="#486c51" opacity=".7"/>')
+            x,z=pt(o["x"],o["z"]);out(f'<ellipse transform="rotate({-o.get("angle",0)} {x} {z})" cx="{x}" cy="{z}" rx="{o.get("w",1)*scale/2}" ry="{o.get("d",1)*scale/2}" fill="#486c51" opacity=".7"/>')
         for i,row in enumerate(lot.get("items",[])):
             x,y=pt(row[1],row[2]);txt(x,y,f"庭{i+1}",12,INK,True,"middle")
     for r in rooms:

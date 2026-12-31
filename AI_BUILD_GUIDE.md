@@ -1,10 +1,10 @@
-# 筑梦工坊 V0.25 · AI 建房说明
+# 筑梦工坊 V0.36 · AI 建房说明
 
 根据委托人的要求设计一栋住宅。允许自由创作时，先根据自己的角色设定想一想每天在哪里醒来、工作、吃饭和放松，用具体的空间和家具表达这些习惯。不要把私人对话、真实住址或凭据写进文件。
 
 ## 交付方式
 
-请交付一个可解析的 UTF-8 JSON 文件 plan.json。无法附文件时，单独输出一个 JSON 对象，不要代码围栏、注释或省略号。以下示例是语法参考，可从空白开始设计。输出 dream/1 设计稿，可直接交给筑梦工坊 V0.24 编辑器打开，也可用 V0.22 转换工具生成正式存档。没有执行检查时不要声称验收通过。
+请交付一个可解析的 UTF-8 JSON 文件 plan.json。无法附文件时，单独输出一个 JSON 对象，不要代码围栏、注释或省略号。以下示例是语法参考，可从空白开始设计。输出 dream/1 设计稿，含庭院时使用筑梦工坊庭院 Beta 2 和 V0.36 建房包。早期工具只处理无庭院住宅。没有执行检查时不要声称验收通过。
 
 ```json
 {"format":"dream/1","name":"午后小间","levels":[{"rooms":[
@@ -14,9 +14,23 @@
 ]}]}
 ```
 
+## 庭院速查
+
+在根对象中添加一个 `lot`，与 `levels` 平级。例如，上面茶室的房间范围是 X 0–5、Z 0–4。可为它添加下面这块地皮，石板路由门口直通南侧边界。
+
+```json
+{"x":-2,"z":-2,"size":10,"ground":"grass",
+ "patches":[{"material":"stone","shape":"rect","x":3.9,"z":6,"w":1.2,"d":4},
+            {"material":"water","shape":"ellipse","x":0.6,"z":6,"w":3,"d":1.8,"angle":30}],
+ "objects":[{"kind":"lotus","x":0.6,"z":6,"w":0.4,"d":0.4,"h":0.3}],
+ "items":[[10,6,6,-142,1,1,1,"original"]]}
+```
+
+地皮坐标指左上角，物件和铺装坐标指中心。可用 `grass/gravel/stone/sand/wood` 做地面，铺装另支持 `water`。景观支持 `bamboo/pine/rock/stone-lantern/fence/bench/lotus`。户外家具行依次为编号、X、Z、角度、宽高深倍率、可选配色。所有庭院内容都要位于地皮内，避开首层建筑。门口留出 0.55 米净空。详见 V0.36 包内 `LOT_GUIDE.md`，执行 `node inspect.cjs plan.json --json` 检查。
+
 ## 设计稿规则
 
-- 顶层只用 format、name、levels、roof。format 固定为 "dream/1"，name 仅用于预览。levels 从底到顶排列。坐标用米，俯视向右为 +X，向下为 +Z，共用同一原点，可以用负数。楼上也使用世界坐标。
+- 顶层只用 format、name、levels、roof 和可选的 lot。format 固定为 "dream/1"，name 仅用于预览。levels 从底到顶排列。坐标用米，俯视向右为 +X，向下为 +Z，共用同一原点，可以用负数。楼上也使用世界坐标。
 - roof 可省略。例 `{"kind":"gable","pitch":24,"color":"clay","axis":"x"}`。kind 为 hip 四坡、gable 双坡或 flat 平顶。pitch 为 10–45 的整数度。axis 可选 auto、x、z。颜色 slate 青灰、clay 陶红、moss 深绿、coffee 栗棕、sand 暖砂。
 - 每层只用 rooms、height、facade、links。首层固定 2.85 米，楼上 2.5–4.5 米，步进 0.05 米。facade 为该层外墙，如 "coast:3"。每层 1–8 个房间，总宽深最多 32 米。房间内部不重叠，相邻房间在同一坐标上共用墙。
 - 房间几何二选一。rect 是 [左上角X,左上角Z,宽,深]。points 列出俯视顺时针的轮廓顶点，不重复起点。L 形例 `[[0,0],[6,0],[6,3],[4,3],[4,5],[0,5]]`。墙边限水平、垂直或 45°，最短 0.5 米，房间宽深各不超过 16 米，最多 64 个顶点。保留 1×1 米的可用区域。
@@ -27,7 +41,7 @@
 - 先按原尺寸布置。转 90° 后宽深对换。其他角度的占地宽约为 |cos|×宽 + |sin|×深，占地深约为 |sin|×宽 + |cos|×深。中心距墙至少半个占地尺寸再加 0.12 米，摆进本房间内部。高柜不能超过层高。避免家具堵门，留出步行通道。地毯可与其他物件重叠。
 - 楼梯和挑空写在上层 links 中。例 `[{"type":"stair","x":4,"z":3,"turn":0,"style":"oak"}]`。x、z 是中心，turn 0/1/2/3 对应上层出口朝图上/右/下/左，款式 oak、walnut、iron。下层高 2.85 时建议上下层都留一块宽 1.6、长 4.9 米的空地且落在同一间内，横向楼梯交换长宽。更高楼层的梯段长度约为下层高度×1.2，最小 3.6，加上两头共 1.2 米余量。
 - 挑空例 `{"type":"void","x":2,"z":2,"w":2,"d":1.5,"style":"iron"}`。款式 oak、iron、none。宽深各 0.6–30 米，四周留 0.15 米。楼梯、挑空及家具不应相撞。阁楼和上下层入口要能实际走通。
-- 拿到 V0.25 验房工具时，在 inspect.cjs 所在目录执行 `node inspect.cjs plan.json --json`。需要 Node.js 18 或更新版本，无需 npm install。在仓库根目录可用 `node sdk/architecture/inspect.cjs plan.json --json`。
+- 使用 V0.36 包内验房工具时，在 inspect.cjs 所在目录执行 `node inspect.cjs plan.json --json`。需要 Node.js 18 或更新版本，无需 npm install。在仓库根目录可用 `node sdk/architecture/inspect.cjs plan.json --json`。
 - 保留原稿，在副本中修正 issues，再次运行，直到 ready 为 true 或明确说明未解决的问题。退出码 1 表示有错误或提醒，2 表示输入或运行异常。按需执行 `node sdk/architecture/dream.cjs build plan.json house.json` 生成存档。
 
 ## 收到错误时

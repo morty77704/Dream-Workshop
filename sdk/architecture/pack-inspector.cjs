@@ -26,5 +26,6 @@ function write(file,body){
 write('inspect.cjs',script)
 write('START_HERE.md',read('inspection.md'))
 write('AI_BUILD_GUIDE.md',guide)
+write('LOT_GUIDE.md',read('LOT_GUIDE.md'))
 for(const file of ['examples/tea.json','examples/tide.json','examples/courtyard.json'])write(file,read(file))
 console.log(out)

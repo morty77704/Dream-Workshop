@@ -27,6 +27,15 @@ bad(p=>p.lot.items[0][7]='bad',/家具或配色不存在/)
 bad(p=>{p.lot.items[0][1]=0;p.lot.items[0][2]=0},/重叠/)
 bad(p=>p.lot.objects.push({kind:'rock',x:0,z:-2.6,w:1,d:.5,h:1}),/出入口/)
 bad(p=>p.lot.secret='private',/未知字段/)
+const turn=structuredClone(example)
+turn.lot.patches[1].angle=45
+turn.lot.patches[7].angle=90
+const turned=build(turn).house
+assert.equal(turned.lot.patches[1].angle,45)
+assert.equal(turned.lot.patches[7].angle,90)
+bad(p=>p.lot.patches[1].angle=361,/范围/)
+bad(p=>p.lot.patches[0].angle='45',/范围/)
+bad(p=>p.lot.patches.push({x:0,z:8.6,w:2,d:.2,material:'stone',angle:90}),/超出地皮/)
 const named=structuredClone(example);named.lot.items[0][0]=catalog().furniture[10].name
 assert.equal(build(named).house.lot.items[0][0],10)
 console.log('OK: independent flat-lot contract, legacy compatibility, strict validation, names')

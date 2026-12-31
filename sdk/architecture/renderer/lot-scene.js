@@ -23,7 +23,7 @@ function build(T,lot,furniture){
  }
  for(const [i,p] of lot.patches.entries()){
    const y=.006+i*.00012
-   const g=new T.Group();g.position.set(p.x,y,p.z);root.add(g)
+   const g=new T.Group();g.position.set(p.x,y,p.z);g.rotation.y=(p.angle??0)*Math.PI/180;root.add(g)
    if(p.shape==='ellipse'){
      const m=cyl(g,.5,.5,.009,palette[p.material],0,0,0,64);m.scale.set(p.w,1,p.d)
    }else box(g,p.w,.009,p.d,palette[p.material],0,0,0)

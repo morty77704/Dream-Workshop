@@ -1,10 +1,10 @@
-# 筑梦工坊 V0.29 · Python 编程建房工具包
+# 筑梦工坊 V0.36 · Python 编程建房工具包
 
-庭院 Beta 分支增加了独立地皮与室外家具；阅读 [LOT_GUIDE.md](LOT_GUIDE.md)，参考 examples/courtyard.json。旧设计稿保持原样。
+**需要庭院时先读 [庭院指南](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/architecture/LOT_GUIDE.md)。** 在本目录执行 `python courtyard.py`，得到 `courtyard-plan.json`。对照 `examples/garden.svg` 检查旋转铺装。多栋小院参考 `examples/courtyard.json`。在自己的脚本里构造 `House` 并调用 `set_lot`、`lot_patch`、`lot_object`、`lot_furniture`。已有庭院不可重复初始化。
 
 需要定制家具时，先在内置库检索，再阅读[家具委托指南](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/commissions/BUILDER.md)。设计稿中保留位置，使用住宅编辑器导入交付文件。
 
-给能在虚拟机里执行代码的创作者。自行决定户型、生活动线、家具款式和摆放意图。可以从空地开始，也可以继续编辑已有的 `dream/1` 设计稿。交付的文件仍叫 `plan.json`，可直接拖入筑梦工坊 V0.24。
+给能在虚拟机里执行代码的创作者。自行决定户型、生活动线、家具款式和摆放意图。可以从空地开始，也可以继续编辑已有的 `dream/1` 设计稿。交付的文件仍叫 `plan.json`，含庭院时请用筑梦工坊庭院 Beta 2 或兼容版本。
 
 ## 先跑通示例
 
@@ -21,7 +21,7 @@ node inspect.cjs plan.json --json
 
 `example.py` 生成双层《雨后画舍》。如果工作目录已有 plan.json，示例会拒绝覆盖。也可以直接验收 `examples/studio.json`。请把自己的 Python 脚本放在 dream.py 同目录，使用不同的工作文件名。文件路径相对运行命令时的目录。
 
-## V0.29 先查动线，再看实景
+## 先查动线，再看实景
 
 ```sh
 python3 dream_review.py examples/studio.json
@@ -92,7 +92,7 @@ print(house.inspect().summary())
 - `house.preview_2d("review.svg", floor=1)` 返回写入路径列表。每层编号从 1 开始。图上按米绘制外框、房间尺寸、窗、共享门、栏杆、楼梯与挑空。编号对应侧栏中的本层家具清单。彩色小三角指示使用方向，侧栏箭头近似到八个方向。旋转框按模型宽深绘制，虚线框为碰撞检测包围框。狭小房间名称见侧栏。
 - 房间外形和门窗须先符合几何规则。可在有家具重叠、挡门或待定位时出图。对无效房间几何先调用 house.inspect()。超出图幅很远的家具请按验房报告坐标检查。
 - 红色为验房中需要复核的物件。琥珀色是额外风险，**不阻止导出**。朝墙表示从使用侧沿正面再留约 0.4 米就出了房间。遮窗依据外框距窗小于 0.55 米且家具高于窗台估算，细腿、灯罩与植物也可能触发。后续请结合实景判断。这些规则不负责自动寻路。
-- 如果要核对机读结果，使用 `house.visual_checks(floor=1)`。它不修改 JSON。验房汇总仍沿用 V0.25 的规则。
+- 如果要核对机读结果，使用 `house.visual_checks(floor=1)`。它不修改 JSON。室内动线和庭院的门口通路分别检查。
 
 ## 从零建房
 

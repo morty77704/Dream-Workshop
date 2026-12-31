@@ -1,4 +1,4 @@
-"""Dream Workshop 0.29 — an offline Python interface for dream/1 plans."""
+"""Dream Workshop 0.36 — an offline Python interface for dream/1 plans."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from typing import NamedTuple
 
-__version__ = "0.29"
+__version__ = "0.36"
 _ROOT = Path(__file__).resolve().parent
 _RUGS = {160, 161, 162}
 _SIDES = ("north", "east", "south", "west")
@@ -195,9 +195,12 @@ class House:
                                 ground=ground, patches=[], objects=[], items=[])
         return self.data["lot"]
 
-    def lot_patch(self, material, x, z, w, d, *, shape="rect"):
+    def lot_patch(self, material, x, z, w, d, *, shape="rect", angle=0):
         row = dict(material=material, x=_number(x), z=_number(z), w=_number(w),
                    d=_number(d), shape=shape)
+        angle = _number(angle)
+        if angle:
+            row["angle"] = angle
         self.data["lot"]["patches"].append(row)
         return row
 
@@ -247,7 +250,7 @@ class House:
         return preview(self, path, floor=floor, overwrite=overwrite)
 
     def render_request(self, *, floor=None, room=None, view=None, angle=None, zoom=1):
-        """V0.29 adapter input. Never embeds code, geometry or file paths."""
+        """Render adapter input. Never embeds code, geometry or file paths."""
         self._require_placed()
         if not self.floors:
             raise ValueError("请至少创建一层")

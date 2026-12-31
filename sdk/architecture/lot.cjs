@@ -27,6 +27,27 @@ function rect(x,z,w,d,a=0){
  const dx=(w*c+d*s)/2,dz=(w*s+d*c)/2
  return [x-dx,z-dz,x+dx,z+dz]
 }
+// Test rotated paving in its own frame. A rotated ellipse has a smaller
+// bounding box than its enclosing rectangle, especially near doorways.
+function patchFrame(v){
+ const {x,z,w,d,shape,angle=0}=v,r=angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r),a=w/2,b=d/2
+ const local=([u,t])=>[(c*(u-x)-s*(t-z))/a,(s*(u-x)+c*(t-z))/b]
+ const ellipse=shape==='ellipse', span=(p,q)=>ellipse?Math.hypot(p,q):Math.abs(p)+Math.abs(q)
+ const dx=span(a*c,b*s),dz=span(a*s,b*c)
+ const contains=([u,t])=>ellipse?u*u+t*t<=1+EPS:Math.max(Math.abs(u),Math.abs(t))<=1+EPS
+ function edge(p,q){
+   if(!ellipse)return segmentHits(p,q,[-1,-1,1,1])
+   const u=q[0]-p[0],t=q[1]-p[1],k=Math.max(0,Math.min(1,-(p[0]*u+p[1]*t)/(u*u+t*t||1)))
+   return (p[0]+k*u)**2+(p[1]+k*t)**2<1-EPS
+ }
+ function hits(ps){
+   const poly=ps.map(local)
+   return inside([0,0],poly)||poly.some((p,i)=>edge(p,poly[(i+1)%poly.length]))
+ }
+ const corners=([l,t,r,b])=>[[l,t],[r,t],[r,b],[l,b]]
+ return {box:[x-dx,z-dz,x+dx,z+dz],hits,overlaps:r=>hits(corners(r)),
+   holds:r=>corners(r).every(p=>contains(local(p)))}
+}
 function overlap(a,b){return a[0]<b[2]-EPS&&a[2]>b[0]+EPS&&a[1]<b[3]-EPS&&a[3]>b[1]+EPS}
 function contained(a,b){return a[0]>=b[0]-EPS&&a[1]>=b[1]-EPS&&a[2]<=b[2]+EPS&&a[3]<=b[3]+EPS}
 function inside(p,ps){let yes=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const [a,b]=ps[i],[c,d]=ps[j];if((b>p[1])!==(d>p[1])&&p[0]<(c-a)*(p[1]-b)/(d-b)+a)yes=!yes}return yes}
@@ -40,17 +61,25 @@ function validate(raw,levels,lookup=()=>null){
  const polys=pts(levels[0].room),used=[]
  const freeWalls=levels[0].room.wallLines??[]
  const doors=(levels[0].room.doors??[]).map(({a,b})=>[Math.min(a[0],b[0])-.55,Math.min(a[1],b[1])-.55,Math.max(a[0],b[0])+.55,Math.max(a[1],b[1])+.55])
- function place(b,p,solid=true){
+ function place(b,p,solid=true,frame=null){
    req(contained(b,bounds),p,'超出地皮')
-   req(!polys.some(ps=>buildingHits(b,ps))&&!freeWalls.some(([a,c])=>segmentHits(a,c,b.map((v,k)=>v+(k<2?-.12:.12)))),p,'与首层建筑或自由墙重叠')
-   if(solid){req(!doors.some(d=>overlap(d,b)),p,'占用建筑出入口 0.55 米净空');req(!used.some(v=>overlap(v.b,b)),p,'与 '+used.find(v=>overlap(v.b,b))?.p+' 重叠');used.push({b,p})}
+   req(!polys.some(ps=>frame?frame.hits(ps):buildingHits(b,ps))&&!freeWalls.some(([a,c])=>segmentHits(a,c,b.map((v,k)=>v+(k<2?-.12:.12)))),p,'与首层建筑或自由墙重叠')
+   if(solid){
+     const hits=r=>overlap(r,b)&&(!frame||frame.overlaps(r))
+     req(!doors.some(hits),p,'占用建筑出入口 0.55 米净空')
+     const other=used.find(v=>hits(v.b)&&(!v.frame||v.frame.overlaps(b)))
+     req(!other,p,'与 '+other?.p+' 重叠')
+     used.push({b,p,frame})
+   }
  }
  const patches=list(raw.patches??[],'lot.patches',256).map((o,i)=>{
-   const p='lot.patches['+i+']';fields(o,['x','z','w','d','shape','material'],p)
+   const p='lot.patches['+i+']';fields(o,['x','z','w','d','shape','material','angle'],p)
    const {shape='rect',material}=o
    req(['rect','ellipse'].includes(shape)&&materials.includes(material),p,'未知形状或材质')
    const v={x:n(o.x,p,-1000,1000),z:n(o.z,p,-1000,1000),w:n(o.w,p,.1,64),d:n(o.d,p,.1,64),shape,material}
-   place(rect(v.x,v.z,v.w,v.d),p,material==='water')
+   if(o.angle!==undefined)v.angle=n(o.angle,p,-360,360)
+   const frame=patchFrame(v)
+   place(frame.box,p,material==='water',frame)
    return v
  })
  const objects=list(raw.objects??[],'lot.objects',256).map((o,i)=>{
@@ -59,7 +88,7 @@ function validate(raw,levels,lookup=()=>null){
    const v={kind:o.kind,x:n(o.x,p,-1000,1000),z:n(o.z,p,-1000,1000),w:n(o.w??1,p,.1,12),d:n(o.d??1,p,.1,12),h:n(o.h??1,p,.1,10),angle:n(o.angle??0,p,-360,360)}
    // Lotus is decorative on top of water, never a solid obstruction.
    place(rect(v.x,v.z,v.w,v.d,v.angle),p,v.kind!=='lotus')
-   if(v.kind==='lotus')req(patches.some(q=>q.material==='water'&&contained(rect(v.x,v.z,v.w,v.d),rect(q.x,q.z,q.w,q.d))),p,'荷花应位于水面内')
+   if(v.kind==='lotus')req(patches.some(q=>q.material==='water'&&(q.angle?patchFrame(q).holds(rect(v.x,v.z,v.w,v.d)):contained(rect(v.x,v.z,v.w,v.d),rect(q.x,q.z,q.w,q.d)))),p,'荷花应位于水面内')
    return v
  })
  const items=list(raw.items??[],'lot.items',160).map((row,i)=>{
@@ -76,13 +105,13 @@ function validate(raw,levels,lookup=()=>null){
  return {x,z,size,ground,patches,objects,items}
 }
 
-// Conservative 25 cm grid, 25 cm agent radius. Grass/paving are walkable;
+// Conservative 25 cm grid, 23 cm agent radius. Grass/paving are walkable;
 // water, buildings and solid models are obstacles. This is an advisory,
 // not a physics/navigation-mesh promise.
 function access(lot,levels,lookup){
  const ps=pts(levels[0].room), step=.25,N=Math.ceil(lot.size/step), blocked=new Uint8Array(N*N),seen=new Uint8Array(N*N),q=[]
  const solids=[
-   ...lot.patches.filter(p=>p.material==='water').map(p=>rect(p.x,p.z,p.w,p.d)),
+   ...lot.patches.filter(p=>p.material==='water').map(p=>patchFrame(p).box),
    ...lot.objects.filter(o=>o.kind!=='lotus').map(o=>rect(o.x,o.z,o.w,o.d,o.angle)),
    ...lot.items.map(r=>{const [id,x,z,a,sx,,sz,key='original']=r,{size}=lookup(id,key);return rect(x,z,size[0]*sx,size[2]*sz,a)})
  ]

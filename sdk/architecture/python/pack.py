@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 src = Path(__file__).resolve().parent
 sdk = src.parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.29"
+    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.36"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -45,12 +45,16 @@ with TemporaryDirectory() as tmp:
         "dream_render.py",
         "test_render.py",
         "space.cjs",
+        "courtyard.py",
         "example.py",
         "test_kit.py",
         "test_preview.py",
     ):
         shutil.copyfile(src / name, root / name)
-    shutil.copyfile(sdk / "LOT_GUIDE.md", root / "LOT_GUIDE.md")
+    start = root / "START_HERE.md"
+    start.write_text(start.read_text(encoding="utf8").replace(
+        "https://github.com/morty77704/Dream-Workshop/blob/main/sdk/architecture/LOT_GUIDE.md",
+        "LOT_GUIDE.md"), encoding="utf8")
     assets = root / "renderer"
     assets.mkdir()
     for name in ("graphics.js", "models.json", "lot-scene.js", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
@@ -72,6 +76,17 @@ with TemporaryDirectory() as tmp:
         cwd=root,
         check=True,
     )
+    subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "courtyard.py", "examples/garden.json"],
+        cwd=root, check=True,
+    )
+    subprocess.run(["node", "inspect.cjs", "examples/garden.json"], cwd=root, check=True)
+    subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "dream_preview.py", "examples/garden.json", "examples/garden.svg"],
+        cwd=root, check=True,
+    )
+    svg = (root / "examples/garden.svg").read_text(encoding="utf8")
+    assert "rotate(-30" in svg and "rotate(15" in svg
     shutil.copytree(root, out)
 with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
     for f in sorted(out.rglob("*")):

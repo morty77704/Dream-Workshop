@@ -16,7 +16,9 @@
 
 ![雨后蓝 · 放射花序](sdk/furniture/garden.png)
 
-**[V0.29 Python 编程建房与实景预览](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.29)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.29/Dream-Workshop-v0.29.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
+**[V0.36 住宅、庭院与实景预览](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.36)** · [直接下载 ZIP](https://github.com/morty77704/Dream-Workshop/releases/download/v0.36/Dream-Workshop-v0.36.zip) · [使用手册](sdk/architecture/python/START_HERE.md)
+
+[庭院使用指南](sdk/architecture/LOT_GUIDE.md) · 解压后运行 `python courtyard.py`。庭院与房间共用世界坐标，请用同包验房器，旧版独立验房器不支持 `lot`。
 
 使用 Python 3.10+ 和 Node.js 18+，解压后即可离线创作。包内含 87 组家具模型、双层住宅示例和验房器。可选的[三维预览](sdk/architecture/python/RENDER_API.md)需要 Playwright 和 Chromium。运行 `python setup_render.py` 后使用虚拟环境内的 Python 执行 `dream_render.py plan.json --overwrite`，即可查看外观和每层的斜视图、俯视图。使用 `python dream_review.py plan.json` 可复查入口、楼梯、房间连通性与家具使用空间。
 
