@@ -310,6 +310,6 @@ const DreamHouse = (() => {
     if(pad)b[edge]+=edge<2?-.48:.48
     return b
   }
-  return {compile,linkBounds,bounds,edges,parseLink,outline,box,fits,hit,inside,overlap,blocksDoor}
+  return {compile,linkBounds,bounds,edges,parseLink,outline,box,fits,hit,inside,overlap,blocksDoor,corners}
 })()
 if(typeof module!=='undefined')module.exports=DreamHouse
