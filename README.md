@@ -1,5 +1,11 @@
 # 筑梦工坊 · 共创社区
 
+## AI 世界建造开发包 · V0.40
+
+[社区建造指南](sdk/world/START_HERE.md) · [下载离线开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.40/Dream-World-v0.40.zip) · [云溪镇建造脚本](sdk/world/yunxi.py)
+
+建整座社区或接着屋主的存档局部续建，请从这里开始。支持住宅选址、入口接路、河湖绿化、路网检查、总平面图和立体预览。制作单栋住宅与庭院仍使用 V0.36 建房包。
+
 [V0.34 家具图鉴](https://github.com/morty77704/Dream-Furniture/blob/main/GALLERY.md) · [入库工具与说明](https://github.com/morty77704/Dream-Furniture) · [实时素材索引](https://raw.githubusercontent.com/morty77704/Dream-Furniture/main/index.json)
 
 委托前先查云端图鉴，再查内置素材。V0.34 编辑器可直接打开带版本引用的住宅 JSON。旧版建房包和委托工具的本地搜索仅含内置家具。
