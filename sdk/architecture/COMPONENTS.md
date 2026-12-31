@@ -42,3 +42,27 @@ JSON 保持 dream/1，`roof.kind="xianxia"`，`doors: [[x,z,"lattice",open]]`、
 - 柱梁是现有墙段的原生开敞式替换，不是物理承重模拟；独立庭院景墙是固体景观，不能当房间墙。庭院通路仍是门口保守网格检查，不承诺真实人物导航。
 - 灵晶和阵纹有静态 emissive 材质，无动态粒子、真实光源或玩法系统；阵纹不能位于水面。没有烟雾、悬浮岛、通行石桥。
 - 此 Beta 不提供任意第三方模型的结构化安装 SDK；后续新增类型需要同一组件契约、编辑器和渲染器测试。旧家具编号和旧房屋不变。
+
+## 饰面、栏杆与风格分类（扩展）
+
+| 构件 | ID | 安装位置 |
+|---|---|---|
+| 青石铺面 | floor.bluestone | 地板，三种配色 |
+| 紫檀拼木 | floor.rosewood | 地板，三种配色 |
+| 朱木护墙 | wall.chinese-panel | 内墙，三种配色 |
+| 墨韵粉墙 | wall.ink-plaster | 内墙，三种配色 |
+| 庭院粉墙 | facade.courtyard-plaster | 全层外墙，三种配色 |
+| 玉石雕栏 | railing.jade-railing | 真实房间边缘栏杆 |
+| 朱木回纹栏 | railing.red-lattice-railing | 真实房间边缘栏杆 |
+
+每项原生构件拥有 family、category、styleTags 三个分类维度。预置风格包括 Chinese classical（chinese-classical）、仙侠（xianxia）、现代（modern）、日式（japanese）、欧式（european）、田园（rustic）。同一素材可以属于多种风格；未制作的风格返回空列表。
+
+```python
+catalog.component_search(family="surface", style="chinese-classical")
+catalog.component_search(family="architecture", style="xianxia")
+room.component("floor.bluestone", variant=0)
+room.component("wall.ink-plaster", variant=1)
+room.component("railing.jade-railing", side="east")
+```
+
+完整 ID 和配色请查看 catalog/components/index.json。原生构件图鉴和家具图鉴互相独立，样例 native-courtyard.json 包含两栋建筑及所有类别。
