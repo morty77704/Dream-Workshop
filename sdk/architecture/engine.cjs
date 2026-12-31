@@ -130,7 +130,7 @@ const DreamHouse = (() => {
     const warnings=[], info=[]
     const {kind='hip',pitch=26,color='slate',axis='auto'}=plan.roof===undefined?{}:plan.roof||{}
     if('roof' in plan)fields(plan.roof,'kind pitch color axis','roof')
-    one(kind,['hip','flat','gable'],'roof.kind')
+    one(kind,['hip','flat','gable','xianxia'],'roof.kind')
     one(color,['slate','moss','coffee','clay','sand'],'roof.color')
     one(axis,['auto','x','z'],'roof.axis')
     need(Number.isInteger(num(pitch,'roof.pitch',10,45)),'roof.pitch','请输入整数角度')
@@ -176,7 +176,7 @@ const DreamHouse = (() => {
         for(const row of list(rs,p+'.rails',0,64)) {
           const [k,style='oak']=list(row,p,1,2)
           need(Number.isInteger(k) && es[k],p,'栏杆墙序号无效')
-          one(style,['oak','iron'],p)
+          one(style,Object.keys(lib.fixtures.railings),p)
           const e=es[k]
           need(!rails.some(([a,b])=>[a,b].every(q=>on(q,e)) || e.every(q=>on(q,[a,b]))),p,'重复栏杆')
           rails.push([...e,style])
@@ -276,6 +276,7 @@ const DreamHouse = (() => {
       house.lot=DreamLot.validate(normalized,levels,lookup)
       warnings.push(...DreamLot.access(house.lot,levels,lookup))
     }
+    if(kind==="xianxia"||levels.some(l=>l.room.doors?.some(d=>d.kind==="lattice")||l.room.windows?.some(d=>d.kind==="lattice")||l.room.railings?.some(r=>["colonnade","jade-railing","red-lattice-railing"].includes(r[2]))||l.finishes?.walls?.some(r=>["chinese-panel","ink-plaster"].includes(r.style.id))||l.finishes?.floors?.some(r=>["bluestone","rosewood"].includes(r.style.id))||l.finishes?.facade?.base?.id==="courtyard-plaster"||l.finishes?.facade?.faces?.some(r=>r.style.id==="courtyard-plaster"))||house.lot?.objects.some(o=>["plum","rockery","courtyard-wall","spirit-crystal","formation"].includes(o.kind)))house.version=22
     return {house,warnings}
   }
   function parseLink(o,at) {

@@ -1,5 +1,8 @@
 # 筑梦工坊 V0.36 · Python 编程建房工具包
 
+> 构件 Beta：新原生飞檐、棂门窗、柱梁及灵境素材参见 [COMPONENTS.md](COMPONENTS.md)。新构件使用 version 22；原旧版设计稿保持兼容。
+
+
 **需要庭院时先读 [庭院指南](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/architecture/LOT_GUIDE.md)。** 在本目录执行 `python courtyard.py`，得到 `courtyard-plan.json`。对照 `examples/garden.svg` 检查旋转铺装。多栋小院参考 `examples/courtyard.json`。在自己的脚本里构造 `House` 并调用 `set_lot`、`lot_patch`、`lot_object`、`lot_furniture`。已有庭院不可重复初始化。
 
 需要定制家具时，先在内置库检索，再阅读[家具委托指南](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/commissions/BUILDER.md)。设计稿中保留位置，使用住宅编辑器导入交付文件。

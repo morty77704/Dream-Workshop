@@ -433,5 +433,28 @@
         "color": "#bbb9b1"
       }
     ]
+  },
+  {
+    "id": "courtyard-plaster",
+    "name": "黛白院墙",
+    "category": "组合",
+    "variants": [
+      {
+        "name": "黛瓦月白",
+        "color": "#e0ded2"
+      },
+      {
+        "name": "雨后霜灰",
+        "color": "#c6ccc5"
+      },
+      {
+        "name": "暖雪",
+        "color": "#e9decb"
+      }
+    ],
+    "styleTags": [
+      "chinese-classical",
+      "xianxia"
+    ]
   }
 ]

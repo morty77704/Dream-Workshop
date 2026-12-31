@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 src = Path(__file__).resolve().parent
 sdk = src.parent
 out = Path(
-    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.36"
+    sys.argv[1] if len(sys.argv) > 1 else sdk.parents[1] / "dist" / "Dream-Workshop-v0.37-beta"
 ).resolve()
 archive = out.parent / (out.name + ".zip")
 if out.exists() or archive.exists():
@@ -46,6 +46,7 @@ with TemporaryDirectory() as tmp:
         "test_render.py",
         "space.cjs",
         "courtyard.py",
+        "native_courtyard.py",
         "example.py",
         "test_kit.py",
         "test_preview.py",
@@ -57,7 +58,7 @@ with TemporaryDirectory() as tmp:
         "LOT_GUIDE.md"), encoding="utf8")
     assets = root / "renderer"
     assets.mkdir()
-    for name in ("graphics.js", "models.json", "lot-scene.js", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
+    for name in ("native-architecture.cjs", "native-landscape.cjs", "native-fantasy.cjs", "native-surfaces.cjs", "native-railings.cjs", "graphics.js", "models.json", "lot-scene.js", "scene.js", "compile.cjs", "THREE-LICENSE.txt"):
         shutil.copyfile(sdk / "renderer" / name, assets / name)
     for script in ["test_kit.py", "test_preview.py", "test_render.py", "test_review.py", "example.py"]:
         subprocess.run([sys.executable, "-B", "-X", "utf8", script], cwd=root, check=True)
@@ -87,6 +88,9 @@ with TemporaryDirectory() as tmp:
     )
     svg = (root / "examples/garden.svg").read_text(encoding="utf8")
     assert "rotate(-30" in svg and "rotate(15" in svg
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "native_courtyard.py", "examples/native-courtyard.json"],cwd=root,check=True)
+    subprocess.run(["node", "inspect.cjs", "examples/native-courtyard.json"],cwd=root,check=True)
+    shutil.copyfile(sdk / "COMPONENTS.md", root / "COMPONENTS.md")
     shutil.copytree(root, out)
 with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
     for f in sorted(out.rglob("*")):

@@ -37,5 +37,6 @@
   "walls": "walls/interior.json",
   "facades": "walls/exterior.json",
   "floors": "floors/index.json",
-  "fixtures": "fixtures/index.json"
+  "fixtures": "fixtures/index.json",
+  "components": "components/index.json"
 }

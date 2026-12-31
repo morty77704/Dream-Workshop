@@ -71,7 +71,7 @@ def _capture(data, cameras, width, height, staging):
                 page = browser.new_page(offline=True, service_workers="block")
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
-                for script in ("graphics.js", "lot-scene.js", "scene.js"):
+                for script in ("native-architecture.cjs", "native-landscape.cjs", "native-fantasy.cjs", "native-surfaces.cjs", "native-railings.cjs", "graphics.js", "lot-scene.js", "scene.js"):
                     source=(_ASSETS / script).read_text("utf8")
                     if script=="graphics.js":source=source.replace("globalThis.DreamGraphics={shell:", "globalThis.DreamGraphics={Tfull:fs,shell:")
                     page.add_script_tag(content=source)

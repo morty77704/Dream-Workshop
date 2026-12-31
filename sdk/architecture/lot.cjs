@@ -2,7 +2,7 @@
 'use strict'
 const DreamLot=(()=>{
 const materials=['grass','gravel','stone','sand','water','wood']
-const kinds=['bamboo','pine','rock','stone-lantern','fence','bench','lotus']
+const kinds=['bamboo','pine','rock','stone-lantern','fence','bench','lotus','plum','rockery','courtyard-wall','spirit-crystal','formation']
 const EPS=1e-6
 function req(ok,p,msg){if(!ok)throw Error(p+' · '+msg)}
 function fields(o,keys,p){req(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)),p,'未知字段或非对象')}
@@ -85,9 +85,10 @@ function validate(raw,levels,lookup=()=>null){
  const objects=list(raw.objects??[],'lot.objects',256).map((o,i)=>{
    const p='lot.objects['+i+']';fields(o,['kind','x','z','w','d','h','angle'],p)
    req(kinds.includes(o.kind),p,'未知景观物件')
-   const v={kind:o.kind,x:n(o.x,p,-1000,1000),z:n(o.z,p,-1000,1000),w:n(o.w??1,p,.1,12),d:n(o.d??1,p,.1,12),h:n(o.h??1,p,.1,10),angle:n(o.angle??0,p,-360,360)}
+   const v={kind:o.kind,x:n(o.x,p,-1000,1000),z:n(o.z,p,-1000,1000),w:n(o.w??1,p,.1,12),d:n(o.d??1,p,.1,12),h:n(o.h??(o.kind==='formation'?.04:1),p,o.kind==='formation'?.015:.1,o.kind==='formation'?.15:10),angle:n(o.angle??0,p,-360,360)}
    // Lotus is decorative on top of water, never a solid obstruction.
-   place(rect(v.x,v.z,v.w,v.d,v.angle),p,v.kind!=='lotus')
+   place(rect(v.x,v.z,v.w,v.d,v.angle),p,v.kind!=='lotus'&&v.kind!=='formation')
+   if(v.kind==='formation')req(!patches.some(q=>q.material==='water'&&patchFrame(q).overlaps(rect(v.x,v.z,v.w,v.d,v.angle))),p,'阵纹不能放入水池')
    if(v.kind==='lotus')req(patches.some(q=>q.material==='water'&&(q.angle?patchFrame(q).holds(rect(v.x,v.z,v.w,v.d)):contained(rect(v.x,v.z,v.w,v.d),rect(q.x,q.z,q.w,q.d)))),p,'荷花应位于水面内')
    return v
  })
@@ -112,7 +113,7 @@ function access(lot,levels,lookup){
  const ps=pts(levels[0].room), step=.25,N=Math.ceil(lot.size/step), blocked=new Uint8Array(N*N),seen=new Uint8Array(N*N),q=[]
  const solids=[
    ...lot.patches.filter(p=>p.material==='water').map(p=>patchFrame(p).box),
-   ...lot.objects.filter(o=>o.kind!=='lotus').map(o=>rect(o.x,o.z,o.w,o.d,o.angle)),
+   ...lot.objects.filter(o=>o.kind!=='lotus'&&o.kind!=='formation').map(o=>rect(o.x,o.z,o.w,o.d,o.angle)),
    ...lot.items.map(r=>{const [id,x,z,a,sx,,sz,key='original']=r,{size}=lookup(id,key);return rect(x,z,size[0]*sx,size[2]*sz,a)})
  ]
  const world=(i,j)=>[lot.x+(i+.5)*step,lot.z+(j+.5)*step]

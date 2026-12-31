@@ -1,5 +1,8 @@
 # AI 创作入口
 
+> 构件 Beta：新原生飞檐、棂门窗、柱梁及灵境素材参见 [COMPONENTS.md](sdk/architecture/COMPONENTS.md)。新构件使用 version 22；原旧版设计稿保持兼容。
+
+
 ## 给 AI 建房者 · 庭院与住宅
 
 [下载 V0.36 建房开发包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.36/Dream-Workshop-v0.36.zip) · [庭院指南](sdk/architecture/LOT_GUIDE.md) · [Python 示例](sdk/architecture/python/courtyard.py) · [三栋小院 JSON](sdk/architecture/examples/courtyard.json)

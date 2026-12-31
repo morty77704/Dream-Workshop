@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from typing import NamedTuple
 
-__version__ = "0.36"
+__version__ = "0.37-beta"
 _ROOT = Path(__file__).resolve().parent
 _RUGS = {160, 161, 162}
 _SIDES = ("north", "east", "south", "west")
@@ -132,6 +132,8 @@ class Catalog:
         self.models = {int(k): Model(k, v) for k, v in data["furniture"].items()}
         self.by_name = {m.name: m for m in self.models.values()}
         self.fixtures = data["fixtures"]
+        self.components = data.get("components", {"items":[]})["items"]
+        self.component_styles = data.get("components",{}).get("styles",[])
         self.materials = {k: {v["id"]: v for v in data[k]} for k in ("walls", "floors", "facades")}
 
     def get(self, ref):
@@ -142,6 +144,17 @@ class Catalog:
         if isinstance(ref, str) and ref in self.by_name:
             return self.by_name[ref]
         raise ValueError(f"未收录家具 {ref!r}，请先用 catalog.search() 查询")
+
+    def component(self, ref):
+        for x in self.components:
+            if x["id"]==ref: return x.copy()
+        raise ValueError(f"未收录原生构件 {ref!r}，请用 catalog.component_search()")
+
+    def component_search(self, query="", family=None, style=None, category=None):
+        return [x for x in self.components if (family is None or x["family"]==family)
+                and (style is None or style in x.get("styleTags",[]))
+                and (category is None or x.get("category")==category)
+                and query.lower() in (x["id"]+" "+x["name"]).lower()]
 
     def search(self, query="", category=None):
         return [
@@ -194,6 +207,20 @@ class House:
         self.data["lot"] = dict(x=_number(x), z=_number(z), size=_number(size),
                                 ground=ground, patches=[], objects=[], items=[])
         return self.data["lot"]
+
+    def roof_component(self, ref, *, pitch=32, color="slate"):
+        asset = catalog.component(ref)
+        if asset["attach"] != "roof":
+            raise ValueError("需要屋顶构件")
+        self.data["roof"] = dict(kind=asset["kind"],pitch=pitch,color=color,axis="auto")
+        return self
+
+    def lot_component(self, ref, x, z, *, angle=0, scale=1):
+        asset = catalog.component(ref)
+        if asset["attach"] != "lot":
+            raise ValueError("需要庭院景观或灵境构件")
+        w,h,d = [v*s for v,s in zip(asset["size_m"],_scale(scale))]
+        return self.lot_object(asset["kind"],x,z,w=w,h=h,d=d,angle=angle)
 
     def lot_patch(self, material, x, z, w, d, *, shape="rect", angle=0):
         row = dict(material=material, x=_number(x), z=_number(z), w=_number(w),
@@ -329,6 +356,12 @@ class Floor:
         self.house, self.index, self.data = house, index, data
         self.rooms = [Room(self, j, r) for j, r in enumerate(data["rooms"])]
 
+    def facade_component(self, ref, variant=0):
+        asset=catalog.component(ref)
+        if asset["attach"]!="facade": raise ValueError("需要外墙构件")
+        self.data["facade"]=catalog.finish("facades",asset["kind"],variant)
+        return self
+
     def room(self, name, x=None, z=None, width=None, depth=None, *, points=None):
         if points is None:
             rect = [_number(n) for n in (x, z, width, depth)]
@@ -421,6 +454,19 @@ class Room:
     def _append(self, key, row):
         self.data.setdefault(key, []).append(row)
         return self
+
+    def component(self, ref, *, x=None, z=None, side=None, opened=False, curtains=False, variant=0, angle=0):
+        asset=catalog.component(ref)
+        kind=asset["kind"]
+        if asset["attach"]=="floor": return self.flooring(kind,variant,angle)
+        if asset["attach"]=="wall": return self.wallpaper(kind,variant,side=side)
+        if asset["attach"] in ("wall-edge","railing"):
+            if side is None: raise ValueError("柱梁构件需要 side 指定墙序")
+            return self.railing(side,kind)
+        if x is None or z is None: raise ValueError("门窗构件需要墙面 x 和 z")
+        if asset["attach"]=="door": return self.door(x,z,kind,opened)
+        if asset["attach"]=="window": return self.window(x,z,kind,curtains)
+        raise ValueError("该构件不能安装在房间墙面")
 
     def door(self, x, z, kind="oak", opened=False):
         return self._append("doors", [x, z, kind, opened])

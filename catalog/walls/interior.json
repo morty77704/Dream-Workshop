@@ -240,5 +240,51 @@
         "color": "#e6b3a0"
       }
     ]
+  },
+  {
+    "id": "chinese-panel",
+    "type": "wall",
+    "name": "中式木作护墙",
+    "variants": [
+      {
+        "name": "月白紫檀",
+        "color": "#e8dfcb"
+      },
+      {
+        "name": "青瓷胡桃",
+        "color": "#c2cbbd"
+      },
+      {
+        "name": "茶烟榆木",
+        "color": "#d9c8a7"
+      }
+    ],
+    "styleTags": [
+      "chinese-classical",
+      "xianxia"
+    ]
+  },
+  {
+    "id": "ink-plaster",
+    "type": "wall",
+    "name": "云纹浅灰墙",
+    "variants": [
+      {
+        "name": "烟岚",
+        "color": "#cbd0c8"
+      },
+      {
+        "name": "雪月",
+        "color": "#e7e3d9"
+      },
+      {
+        "name": "雨青",
+        "color": "#a8b7b5"
+      }
+    ],
+    "styleTags": [
+      "chinese-classical",
+      "xianxia"
+    ]
   }
 ]

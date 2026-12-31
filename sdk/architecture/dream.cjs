@@ -12,7 +12,7 @@ function catalog() {
   for(const [category,{file}] of Object.entries(idx.furniture)) {
     for(const [id,item] of Object.entries(get(file)))lib.furniture[id]={...item,category}
   }
-  for(const k of ['floors','walls','facades','fixtures'])lib[k]=get(idx[k])
+  for(const k of ['floors','walls','facades','fixtures','components'])lib[k]=get(idx[k])
   return lib
 }
 function build(plan) {return compile(plan,catalog())}

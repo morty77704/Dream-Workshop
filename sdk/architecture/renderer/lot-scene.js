@@ -47,6 +47,7 @@ function build(T,lot,furniture){
  }
  for(const o of lot.objects){
    const g=new T.Group();g.position.set(o.x,.016,o.z);g.rotation.y=o.angle*Math.PI/180;g.scale.set(o.w,o.h,o.d);root.add(g)
+   if(globalThis.DreamNativeLandscape?.build(T,g,o.kind)||globalThis.DreamNativeFantasy?.build(T,g,o.kind))continue
    if(o.kind==='bamboo'){
      for(let i=0;i<11;i++){
        const k=i*2.399963,x=(.10+.024*i)*Math.cos(k),z=(.10+.024*i)*Math.sin(k),h=.7+(i%4)*.095

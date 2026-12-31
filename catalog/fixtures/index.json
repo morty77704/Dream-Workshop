@@ -7,6 +7,10 @@
     "passage": {
       "title": "方形门洞",
       "width": 1.4
+    },
+    "lattice": {
+      "title": "中式双扇棂门",
+      "width": 1.4
     }
   },
   "windows": {
@@ -27,10 +31,19 @@
       "width": 1.8,
       "sill": 0.18,
       "height": 2.32
+    },
+    "lattice": {
+      "title": "回纹棂窗",
+      "width": 2.24,
+      "sill": 0.86,
+      "height": 1.64
     }
   },
   "railings": {
     "oak": "暖木栏杆",
-    "iron": "铁艺栏杆"
+    "iron": "铁艺栏杆",
+    "colonnade": "朱木柱梁游廊",
+    "jade-railing": "白玉莲纹石栏",
+    "red-lattice-railing": "朱木回纹栏杆"
   }
 }

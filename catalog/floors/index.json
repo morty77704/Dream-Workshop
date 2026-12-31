@@ -228,5 +228,51 @@
         "color": "#505963"
       }
     ]
+  },
+  {
+    "id": "bluestone",
+    "type": "floor",
+    "name": "青石砖",
+    "variants": [
+      {
+        "name": "烟雨青",
+        "color": "#8c9691"
+      },
+      {
+        "name": "墨岩灰",
+        "color": "#65716f"
+      },
+      {
+        "name": "溪岸暖灰",
+        "color": "#a6a59a"
+      }
+    ],
+    "styleTags": [
+      "chinese-classical",
+      "xianxia"
+    ]
+  },
+  {
+    "id": "rosewood",
+    "type": "floor",
+    "name": "古木地板",
+    "variants": [
+      {
+        "name": "紫檀",
+        "color": "#69483d"
+      },
+      {
+        "name": "老榆木",
+        "color": "#9a7854"
+      },
+      {
+        "name": "乌金木",
+        "color": "#4f4540"
+      }
+    ],
+    "styleTags": [
+      "chinese-classical",
+      "xianxia"
+    ]
   }
 ]

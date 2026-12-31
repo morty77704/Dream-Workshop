@@ -1,0 +1,28 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {build,catalog}=require('./dream.cjs')
+const base={format:'dream/1',roof:{kind:'xianxia',pitch:32,color:'slate',axis:'auto'},levels:[{rooms:[{rect:[-4,-5,8,5],doors:[[0,0,'lattice',true]],windows:[[0,-5,'lattice',false]],rails:[[3,'colonnade']]}]}],lot:{x:-10,z:-10,size:20,ground:'grass',patches:[{x:0,z:4,w:1.6,d:8,shape:'rect',material:'stone'},{x:5,z:3,w:3,d:2,shape:'ellipse',material:'water',angle:30}],objects:[{kind:'formation',x:-3,z:4,w:2.6,d:2.6,h:.04,angle:15},{kind:'plum',x:-6,z:4,w:2.6,d:2.6,h:3.6}],items:[]}}
+const result=build(base)
+assert.equal(result.house.version,22)
+assert.equal(result.house.levels[0].room.doors[0].kind,'lattice')
+assert.equal(result.house.levels[0].room.doors[0].open,true)
+assert.equal(result.house.levels[0].room.windows[0].kind,'lattice')
+assert.equal(result.house.levels[0].room.railings[0][2],'colonnade')
+assert.equal(result.house.lot.objects[0].h,.04)
+assert.deepEqual(result.warnings,[])
+const noLot=structuredClone(base);delete noLot.lot;assert.equal(build(noLot).house.version,22)
+const old=structuredClone(noLot);old.roof.kind='hip';old.levels[0].rooms[0].doors=[[0,0,'oak',false]];old.levels[0].rooms[0].windows=[[0,-5,'classic',false]];old.levels[0].rooms[0].rails=[[3,'oak']]
+assert.equal(build(old).house.version,20)
+old.lot={...base.lot,objects:[]};assert.equal(build(old).house.version,21)
+const bad=mutate=>{const p=structuredClone(base);mutate(p);assert.throws(()=>build(p))}
+bad(p=>p.lot.objects[0].h=.8)
+bad(p=>{p.lot.objects[0].x=5;p.lot.objects[0].z=3})
+bad(p=>p.lot.objects[1].x=50)
+bad(p=>p.lot.objects[1].kind="unknown-component")
+bad(p=>p.levels[0].rooms[0].windows[0][2]="unknown-window")
+bad(p=>p.levels[0].rooms[0].doors[0][1]=1)
+bad(p=>p.levels[0].rooms[0].rails=[[2,'colonnade']])
+const rows=catalog().components.items;assert.equal(rows.length,16);assert.deepEqual([...new Set(rows.map(r=>r.family))].sort(),['architecture','fantasy','landscape','surface'])
+const material=structuredClone(old);delete material.lot;material.levels[0].rooms[0].floor='bluestone:1';assert.equal(build(material).house.version,22)
+const rail=structuredClone(old);delete rail.lot;rail.levels[0].rooms[0].rails=[[3,'jade-railing']];assert.equal(build(rail).house.version,22)
+console.log('OK: 16 native-component checks; old v20/v21, v22, new attachment and land constraints')

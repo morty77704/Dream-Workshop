@@ -1,0 +1,360 @@
+{
+  "format": "dream-components/1",
+  "saveVersion": 22,
+  "items": [
+    {
+      "id": "roof.xianxia",
+      "family": "architecture",
+      "name": "青檐 · 中式飞檐四坡顶",
+      "attach": "roof",
+      "kind": "xianxia",
+      "description": "根据顶层外轮廓生成曲面瓦顶、起翘檐角、脊饰和连续檐梁；复杂非矩形分块退回普通四坡顶。",
+      "controls": [
+        "pitch",
+        "color"
+      ],
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "category": "roof"
+    },
+    {
+      "id": "door.lattice",
+      "family": "architecture",
+      "name": "朱阙 · 双扇棂门",
+      "attach": "door",
+      "kind": "lattice",
+      "size_m": [
+        1.4,
+        2.2
+      ],
+      "description": "真实连续墙体开口，双扇可开合、可翻向；随墙移动。",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "category": "door"
+    },
+    {
+      "id": "window.lattice",
+      "family": "architecture",
+      "name": "映云 · 回纹棂窗",
+      "attach": "window",
+      "kind": "lattice",
+      "size_m": [
+        2.24,
+        1.64
+      ],
+      "sill_m": 0.86,
+      "description": "真实墙体窗洞，透空回纹与浅玉色玻璃，可选束帘。",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "category": "window"
+    },
+    {
+      "id": "wall.colonnade",
+      "family": "architecture",
+      "name": "回廊 · 朱木柱梁",
+      "attach": "wall-edge",
+      "kind": "colonnade",
+      "description": "将连续实墙替换为按层高自适应的柱梁开敞立面，恢复实墙可还原。",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "category": "wall-edge"
+    },
+    {
+      "id": "landscape.plum",
+      "family": "landscape",
+      "name": "疏影 · 梅树",
+      "attach": "lot",
+      "kind": "plum",
+      "size_m": [
+        3.8,
+        3.6,
+        3.1
+      ],
+      "solid": true,
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "japanese",
+        "rustic"
+      ],
+      "category": "landscape"
+    },
+    {
+      "id": "landscape.rockery",
+      "family": "landscape",
+      "name": "青岫 · 叠石假山",
+      "attach": "lot",
+      "kind": "rockery",
+      "size_m": [
+        2.4,
+        1.7,
+        1.7
+      ],
+      "solid": true,
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "japanese",
+        "rustic"
+      ],
+      "category": "landscape"
+    },
+    {
+      "id": "landscape.courtyard-wall",
+      "family": "landscape",
+      "name": "黛瓦 · 白墙景墙",
+      "attach": "lot",
+      "kind": "courtyard-wall",
+      "size_m": [
+        3.6,
+        1.9,
+        0.43
+      ],
+      "solid": true,
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "japanese",
+        "rustic"
+      ],
+      "category": "landscape"
+    },
+    {
+      "id": "fantasy.spirit-crystal",
+      "family": "fantasy",
+      "name": "灵萤 · 灵晶石簇",
+      "attach": "lot",
+      "kind": "spirit-crystal",
+      "size_m": [
+        1.45,
+        1.65,
+        1.35
+      ],
+      "solid": true,
+      "emissive": true,
+      "styleTags": [
+        "xianxia"
+      ],
+      "category": "fantasy-scene"
+    },
+    {
+      "id": "fantasy.formation",
+      "family": "fantasy",
+      "name": "聚灵 · 修炼阵纹",
+      "attach": "lot",
+      "kind": "formation",
+      "size_m": [
+        2.6,
+        0.04,
+        2.6
+      ],
+      "solid": false,
+      "emissive": true,
+      "styleTags": [
+        "xianxia"
+      ],
+      "category": "fantasy-scene"
+    },
+    {
+      "id": "floor.bluestone",
+      "family": "surface",
+      "name": "青石砖",
+      "attach": "floor",
+      "category": "floor",
+      "kind": "bluestone",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "modern",
+        "rustic"
+      ],
+      "variants": [
+        {
+          "name": "烟雨青",
+          "color": "#8c9691"
+        },
+        {
+          "name": "墨岩灰",
+          "color": "#65716f"
+        },
+        {
+          "name": "溪岸暖灰",
+          "color": "#a6a59a"
+        }
+      ],
+      "description": "独立原生饰面，可刷面、换色、按原工具旋转或选择部位。"
+    },
+    {
+      "id": "floor.rosewood",
+      "family": "surface",
+      "name": "古木地板",
+      "attach": "floor",
+      "category": "floor",
+      "kind": "rosewood",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "japanese"
+      ],
+      "variants": [
+        {
+          "name": "紫檀",
+          "color": "#69483d"
+        },
+        {
+          "name": "老榆木",
+          "color": "#9a7854"
+        },
+        {
+          "name": "乌金木",
+          "color": "#4f4540"
+        }
+      ],
+      "description": "独立原生饰面，可刷面、换色、按原工具旋转或选择部位。"
+    },
+    {
+      "id": "wall.chinese-panel",
+      "family": "surface",
+      "name": "中式木作护墙",
+      "attach": "wall",
+      "category": "wall",
+      "kind": "chinese-panel",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "variants": [
+        {
+          "name": "月白紫檀",
+          "color": "#e8dfcb"
+        },
+        {
+          "name": "青瓷胡桃",
+          "color": "#c2cbbd"
+        },
+        {
+          "name": "茶烟榆木",
+          "color": "#d9c8a7"
+        }
+      ],
+      "description": "独立原生饰面，可刷面、换色、按原工具旋转或选择部位。"
+    },
+    {
+      "id": "wall.ink-plaster",
+      "family": "surface",
+      "name": "云纹浅灰墙",
+      "attach": "wall",
+      "category": "wall",
+      "kind": "ink-plaster",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "variants": [
+        {
+          "name": "烟岚",
+          "color": "#cbd0c8"
+        },
+        {
+          "name": "雪月",
+          "color": "#e7e3d9"
+        },
+        {
+          "name": "雨青",
+          "color": "#a8b7b5"
+        }
+      ],
+      "description": "独立原生饰面，可刷面、换色、按原工具旋转或选择部位。"
+    },
+    {
+      "id": "facade.courtyard-plaster",
+      "family": "surface",
+      "name": "黛白院墙",
+      "attach": "facade",
+      "category": "facade",
+      "kind": "courtyard-plaster",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia",
+        "japanese"
+      ],
+      "variants": [
+        {
+          "name": "黛瓦月白",
+          "color": "#e0ded2"
+        },
+        {
+          "name": "雨后霜灰",
+          "color": "#c6ccc5"
+        },
+        {
+          "name": "暖雪",
+          "color": "#e9decb"
+        }
+      ],
+      "description": "独立原生外墙饰面，套用到单面、整层或整栋，可调色和石裙。"
+    },
+    {
+      "id": "railing.jade-railing",
+      "family": "architecture",
+      "name": "白玉莲纹石栏",
+      "attach": "railing",
+      "category": "railing",
+      "kind": "jade-railing",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "height_m": 1.05,
+      "description": "沿墙段创建原生栏杆，随墙移动，保留真实开孔，也可恢复实墙。"
+    },
+    {
+      "id": "railing.red-lattice-railing",
+      "family": "architecture",
+      "name": "朱木回纹栏杆",
+      "attach": "railing",
+      "category": "railing",
+      "kind": "red-lattice-railing",
+      "styleTags": [
+        "chinese-classical",
+        "xianxia"
+      ],
+      "height_m": 1.05,
+      "description": "沿墙段创建原生栏杆，随墙移动，保留真实开孔，也可恢复实墙。"
+    }
+  ],
+  "styles": [
+    {
+      "id": "chinese-classical",
+      "name": "古风中式"
+    },
+    {
+      "id": "xianxia",
+      "name": "修仙玄幻"
+    },
+    {
+      "id": "modern",
+      "name": "现代简约"
+    },
+    {
+      "id": "japanese",
+      "name": "日式和风"
+    },
+    {
+      "id": "european",
+      "name": "欧式经典"
+    },
+    {
+      "id": "rustic",
+      "name": "自然乡居"
+    }
+  ]
+}
