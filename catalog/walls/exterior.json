@@ -456,5 +456,27 @@
       "chinese-classical",
       "xianxia"
     ]
+  },
+  {
+    "id": "euro-limestone",
+    "name": "欧式浅色石砌外墙",
+    "category": "古典",
+    "variants": [
+      {
+        "name": "暖象牙石",
+        "color": "#e4d8bd"
+      },
+      {
+        "name": "巴黎灰",
+        "color": "#c9c6b8"
+      },
+      {
+        "name": "奶油砂岩",
+        "color": "#dfc6a1"
+      }
+    ],
+    "styleTags": [
+      "european"
+    ]
   }
 ]

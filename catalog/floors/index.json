@@ -274,5 +274,27 @@
       "chinese-classical",
       "xianxia"
     ]
+  },
+  {
+    "id": "euro-marble",
+    "type": "floor",
+    "name": "欧式棋盘大理石",
+    "variants": [
+      {
+        "name": "象牙墨晶",
+        "color": "#ece4d3"
+      },
+      {
+        "name": "米白烟灰",
+        "color": "#e0d6c2"
+      },
+      {
+        "name": "奶油鼠尾草",
+        "color": "#e8dec6"
+      }
+    ],
+    "styleTags": [
+      "european"
+    ]
   }
 ]

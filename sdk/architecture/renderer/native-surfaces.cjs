@@ -6,15 +6,20 @@ const DreamNativeSurfaces=(()=>{
   entry('bluestone','floor','青石砖',[['烟雨青','#8c9691'],['墨岩灰','#65716f'],['溪岸暖灰','#a6a59a']]),
   entry('rosewood','floor','古木地板',[['紫檀','#69483d'],['老榆木','#9a7854'],['乌金木','#4f4540']]),
   entry('chinese-panel','wall','中式木作护墙',[['月白紫檀','#e8dfcb'],['青瓷胡桃','#c2cbbd'],['茶烟榆木','#d9c8a7']]),
-  entry('ink-plaster','wall','云纹浅灰墙',[['烟岚','#cbd0c8'],['雪月','#e7e3d9'],['雨青','#a8b7b5']])
+  entry('ink-plaster','wall','云纹浅灰墙',[['烟岚','#cbd0c8'],['雪月','#e7e3d9'],['雨青','#a8b7b5']]),
+  entry('euro-marble','floor','欧式棋盘大理石',[['象牙墨晶','#ece4d3'],['米白烟灰','#e0d6c2'],['奶油鼠尾草','#e8dec6']]),
+  entry('euro-boiserie','wall','法式线框护墙',[['象牙金','#eee7d6'],['灰绿香槟','#bcc8bb'],['雾蓝银','#b8c8d0']])
  ]
  const facades=[{id:'courtyard-plaster',name:'黛白院墙',cat:'组合',pattern:'courtyard-plaster',skirt:'ashlar',lower:'#8b9189',trim:'#505c59',initial:0,
- tones:[{name:'黛瓦月白',color:'#e0ded2'},{name:'雨后霜灰',color:'#c6ccc5'},{name:'暖雪',color:'#e9decb'}]}]
+ tones:[{name:'黛瓦月白',color:'#e0ded2'},{name:'雨后霜灰',color:'#c6ccc5'},{name:'暖雪',color:'#e9decb'}]},
+ {id:'euro-limestone',name:'欧式浅色石砌外墙',cat:'古典',pattern:'euro-limestone',skirt:'ashlar',lower:'#b7aa94',trim:'#ddcfb5',initial:0,tones:[{name:'暖象牙石',color:'#e4d8bd'},{name:'巴黎灰',color:'#c9c6b8'},{name:'奶油砂岩',color:'#dfc6a1'}]}]
  const accents={
   bluestone:[['#b0b9af','#596763'],['#929d96','#424f4d'],['#c4c0b0','#696b62']],
   rosewood:[['#a67b58','#3e2b27'],['#c39d6e','#584330'],['#82705c','#302b2a']],
   'chinese-panel':[['#593a30','#8d5b42'],['#4d5145','#737c61'],['#755236','#ae875d']],
-  'ink-plaster':[['#697e78','#afb8b0'],['#8e8b80','#ccc8ba'],['#607d7c','#8b9f9f']]
+  'ink-plaster':[['#697e78','#afb8b0'],['#8e8b80','#ccc8ba'],['#607d7c','#8b9f9f']],
+  'euro-marble':[['#434640','#aaa294'],['#686663','#b2a69a'],['#788879','#b9ad95']],
+  'euro-boiserie':[['#c3a76b','#e0d2b6'],['#b6a57b','#b1b9a5'],['#c0c7ca','#a5b7c0']]
  }
  const byId=new Map(entries.map(e=>[e.id,e])), cache=new Map(), textures=new WeakMap()
  const hex=(c,f)=>typeof c==='string'&&/^#?[0-9a-f]{6}$/i.test(c)?'#'+c.slice(-6).toLowerCase():f
@@ -102,17 +107,52 @@ const DreamNativeSurfaces=(()=>{
   c.restore();clouds(c,w,h,trim,.07)
   return c
  }
+ function marble(canvas,base,trim,lower){
+  const B=rgb(base),A=rgb(trim),L=rgb(lower)
+  return paint(canvas,(x,y,i,j)=>{
+   const a=x*4-Math.floor(x*4),b=y*4-Math.floor(y*4),d=Math.min(a,1-a,b,1-b)
+   const dark=(Math.floor(x*4)+Math.floor(y*4))%2, color=dark?A:B
+   const wave=Math.sin(Math.PI*2*(x*3+y*4+noise(x*7,y*6,7,6,81)*.85))
+   const vein=Math.pow(1-Math.abs(wave),12)*(dark?27:-35)
+   const fleck=noise(x*42,y*37,42,37,19)*7+noise(x*11,y*13,11,13,32)*9
+   if(d<.009)return [L,fleck-10]
+   if(a<.018||b<.018)return [color,fleck+14]
+   if(a>.985||b>.985)return [color,fleck-14]
+   return [color,vein+fleck]
+  })
+ }
+ function europeanPanels(canvas,base,trim,lower){
+  const c=plaster(canvas,base,lower),w=canvas.width,h=canvas.height
+  c.save();c.scale(w/512,h/768)
+  function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+  function mould(x,y,w,h,r=0){
+   for(const [n,col,th] of [[0,tone(trim,-24),5],[5,tone(trim,26),4],[11,trim,3],[15,tone(trim,-12),1.5]]){
+    c.strokeStyle=col;c.lineWidth=th;c.beginPath();c.roundRect(x+n,y+n,w-2*n,h-2*n,Math.max(0,r-n/2));c.stroke()
+   }
+  }
+  rect(0,542,512,226,lower);rect(0,523,512,14,tone(trim,-20));rect(0,537,512,11,tone(trim,21));rect(0,550,512,5,tone(trim,-12))
+  rect(0,0,512,22,trim);rect(0,20,512,5,tone(trim,24));rect(0,744,512,24,tone(trim,-2));rect(0,741,512,4,tone(trim,23))
+  mould(36,56,440,440,20);mould(55,75,402,402,15)
+  mould(43,578,426,137,9)
+  // Restrained gilded anthemion and corner scrollwork, not copied ornament.
+  c.strokeStyle=trim;c.fillStyle=trim;c.lineWidth=2;const cx=256,cy=104
+  for(const sign of [-1,1]){c.beginPath();c.moveTo(cx,cy+28);c.bezierCurveTo(cx+sign*38,cy+17,cx+sign*71,cy-14,cx+sign*84,cy+8);c.bezierCurveTo(cx+sign*94,cy+29,cx+sign*65,cy+32,cx+sign*65,cy+16);c.stroke()}
+  for(let k=-2;k<=2;k++){c.save();c.translate(cx,cy+20);c.rotate(k*.29);c.beginPath();c.ellipse(0,-15,3.3,19,0,0,Math.PI*2);c.fill();c.restore()}
+  c.restore();return c
+ }
  function tile(id,v=0,colors={}){
   const d=byId.get(id);if(!d)return null
   if(!Number.isInteger(v)||!d.variants[v])v=0
   const [a,b]=accents[id][v],base=hex(colors.base,d.variants[v].color),trim=hex(colors.trim,a),lower=hex(colors.lower,b)
   const thumbnail=colors.thumbnail===true,key=[id,v,base,trim,lower].join('/')
   if(!thumbnail&&cache.has(key)){const r=cache.get(key);cache.delete(key);cache.set(key,r);return {...r}}
-  const [w,h]=({bluestone:[2.4,2.4],rosewood:[3.6,2.2],'chinese-panel':[1.8,2.88],'ink-plaster':[2.4,3.6]})[id]
+  const [w,h]=({bluestone:[2.4,2.4],rosewood:[3.6,2.2],'chinese-panel':[1.8,2.88],'ink-plaster':[2.4,3.6],'euro-marble':[2.4,2.4],'euro-boiserie':[1.65,2.88]})[id]
   const px=thumbnail?240:512,canvas=canvasOf(px,Math.round(px*h/w))
   if(id==='bluestone')stone(canvas,base,trim,lower)
   else if(id==='rosewood')wood(canvas,base,trim,lower)
   else if(id==='chinese-panel')panels(canvas,base,trim,lower)
+  else if(id==='euro-marble')marble(canvas,base,trim,lower)
+  else if(id==='euro-boiserie')europeanPanels(canvas,base,trim,lower)
   else {const c=plaster(canvas,base,lower);clouds(c,canvas.width,canvas.height,trim,.16)}
   const result={canvas,w,h,panel:false,trim,lower}
   if(!thumbnail){cache.set(key,result);if(cache.size>14)cache.delete(cache.keys().next().value)}
@@ -123,8 +163,13 @@ const DreamNativeSurfaces=(()=>{
   let map=textures.get(T);if(!map){map=new Map();textures.set(T,map)}
   const colors=style.colors||{},base=hex(colors.base,d.tones[style.v]?.color||d.tones[0].color),lower=hex(colors.lower,d.lower),trim=hex(colors.trim,d.trim)
   const skirt=style.skirt??d.skirt,band=Number.isFinite(style.band)?Math.max(.25,Math.min(1.5,style.band)):.72
-  const key=[base,lower,trim,skirt,band].join('/');if(map.has(key))return map.get(key)
+  const key=[d.id,base,lower,trim,skirt,band].join('/');if(map.has(key))return map.get(key)
   const ca=canvasOf(512,768),c=plaster(ca,base,lower),w=ca.width,h=ca.height
+  if(d.id==='euro-limestone'){
+   stone(ca,base,toneHex(base,18),toneHex(base,-31),4,12)
+   // slim stringcourse across horizontal repeat, rather than fake window graphics.
+   c.fillStyle=tone(trim,-13);c.fillRect(0,0,w,13);c.fillStyle=trim;c.fillRect(0,1,w,8);c.fillStyle=tone(trim,22);c.fillRect(0,1,w,2)
+  }
   if(skirt!=='none'){
    const y=h-Math.round(band*160),sk=canvasOf(w,h)
    if(['lap','vertical','panel'].includes(skirt))wood(sk,lower,toneHex(lower,15),trim)

@@ -11,6 +11,10 @@
     "lattice": {
       "title": "中式双扇棂门",
       "width": 1.4
+    },
+    "euro-panel": {
+      "title": "欧式山花双扇门",
+      "width": 1.4
     }
   },
   "windows": {
@@ -37,6 +41,12 @@
       "width": 2.24,
       "sill": 0.86,
       "height": 1.64
+    },
+    "euro-arch": {
+      "title": "法式圆拱窗",
+      "width": 1.8,
+      "sill": 0.86,
+      "height": 1.64
     }
   },
   "railings": {
@@ -44,6 +54,8 @@
     "iron": "铁艺栏杆",
     "colonnade": "朱木柱梁游廊",
     "jade-railing": "白玉莲纹石栏",
-    "red-lattice-railing": "朱木回纹栏杆"
+    "red-lattice-railing": "朱木回纹栏杆",
+    "euro-colonnade": "爱奥尼柱廊",
+    "euro-balustrade": "意式瓶形石栏"
   }
 }

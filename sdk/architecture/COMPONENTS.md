@@ -66,3 +66,36 @@ room.component("railing.jade-railing", side="east")
 ```
 
 完整 ID 和配色请查看 catalog/components/index.json。原生构件图鉴和家具图鉴互相独立，样例 native-courtyard.json 包含两栋建筑及所有类别。
+
+## 欧式经典「白石公馆」扩展
+
+新增 7 个原生构件，仍沿用 dream-components/1 和住宅 V22。使用含此增量的欧式构件 Beta 编辑器；较早 Beta 不识别这些新增 ID。
+
+| ID | 造型与安装 |
+|---|---|
+| door.euro-panel | 1.4 m 双扇墨绿门，石质山花门楣，开启/换向 |
+| window.euro-arch | 1.8 m 矩形墙洞内的石质拱形填角、拱形玻璃、扇形窗格；可选束帘 |
+| wall.euro-colonnade | 原生开放墙段，爱奥尼凹槽石柱、涡卷柱头、齿饰檐口 |
+| railing.euro-balustrade | 1.05 m 车旋瓶形石栏杆，沿房间边自适应重复 |
+| floor.euro-marble | 真正可刷地板，棋盘大理石三色 |
+| wall.euro-boiserie | 真正可刷内墙，法式线框护墙三色 |
+| facade.euro-limestone | 真正可刷外墙，浅色石砌及墙脚三色 |
+
+饰面为米制程序纹理，并非独立家具或实体浮雕。窗的墙洞仍使用现有矩形包围盒，填角是实际三维石材几何。屋顶使用原有四坡屋面。柱廊不代表物理承重计算。
+
+```python
+from dream import House, catalog
+print(catalog.component_search(style="european"))
+home = House("白石公馆")
+floor = home.add_floor().facade_component("facade.euro-limestone", variant=0)
+room = floor.room("前厅", -4.5, -5.5, 9, 6)
+room.component("door.euro-panel", x=0, z=.5)
+room.component("window.euro-arch", x=-2.65, z=.5)
+room.component("window.euro-arch", x=2.65, z=.5)
+room.component("wall.euro-colonnade", side="west")
+room.component("floor.euro-marble", variant=0)
+room.component("wall.euro-boiserie", variant=0)
+home.export("euro.json")
+```
+
+工具包内运行 `python european_courtyard.py euro-plan.json` 可生成双栋构件样屋，再运行 `node inspect.cjs euro-plan.json` 与 `python dream_render.py euro-plan.json --view exterior --angle 315`。

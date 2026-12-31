@@ -329,6 +329,142 @@
       ],
       "height_m": 1.05,
       "description": "沿墙段创建原生栏杆，随墙移动，保留真实开孔，也可恢复实墙。"
+    },
+    {
+      "id": "door.euro-panel",
+      "family": "architecture",
+      "name": "翡翠邸 · 欧式山花双扇门",
+      "attach": "door",
+      "kind": "euro-panel",
+      "description": "真实门洞，可开启和换向；墨绿门扇、层叠金色线框、双面山花门楣。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "door",
+      "size_m": [
+        1.4,
+        2.2
+      ]
+    },
+    {
+      "id": "window.euro-arch",
+      "family": "architecture",
+      "name": "晨光 · 法式圆拱窗",
+      "attach": "window",
+      "kind": "euro-arch",
+      "description": "在真实墙体窗洞内构造圆拱石填角、拱形玻璃与放射窗格；可选窗帘。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "window",
+      "size_m": [
+        1.8,
+        1.64
+      ],
+      "sill_m": 0.86
+    },
+    {
+      "id": "wall.euro-colonnade",
+      "family": "architecture",
+      "name": "白庭 · 爱奥尼柱廊",
+      "attach": "wall-edge",
+      "kind": "euro-colonnade",
+      "description": "真实开放墙段，按长度及层高生成凹槽柱、涡卷柱头与齿饰檐口，可恢复实墙。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "wall-edge"
+    },
+    {
+      "id": "railing.euro-balustrade",
+      "family": "architecture",
+      "name": "凡尔 · 意式瓶形石栏",
+      "attach": "railing",
+      "kind": "euro-balustrade",
+      "description": "真实栏杆边缘，重复车旋石柱与连续压顶，长度自适应。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "railing",
+      "height_m": 1.05
+    },
+    {
+      "id": "floor.euro-marble",
+      "family": "surface",
+      "name": "黑白叙事 · 欧式棋盘大理石",
+      "attach": "floor",
+      "kind": "euro-marble",
+      "description": "真实地面饰面，约 0.6 米棋盘石块、浅色脉纹，三种配色。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "floor",
+      "variants": [
+        {
+          "name": "象牙墨晶",
+          "color": "#ece4d3"
+        },
+        {
+          "name": "米白烟灰",
+          "color": "#e0d6c2"
+        },
+        {
+          "name": "奶油鼠尾草",
+          "color": "#e8dec6"
+        }
+      ]
+    },
+    {
+      "id": "wall.euro-boiserie",
+      "family": "surface",
+      "name": "香槟诗 · 法式线框护墙",
+      "attach": "wall",
+      "kind": "euro-boiserie",
+      "description": "真实内墙饰面，法式双层线框、贝叶纹饰与墙裙，三种配色。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "wall",
+      "variants": [
+        {
+          "name": "象牙金",
+          "color": "#eee7d6"
+        },
+        {
+          "name": "灰绿香槟",
+          "color": "#bcc8bb"
+        },
+        {
+          "name": "雾蓝银",
+          "color": "#b8c8d0"
+        }
+      ]
+    },
+    {
+      "id": "facade.euro-limestone",
+      "family": "surface",
+      "name": "白石公馆 · 欧式浅石外墙",
+      "attach": "facade",
+      "kind": "euro-limestone",
+      "description": "整层外立面饰面，米色石砌、石材分缝、连续水平线脚和墙脚，三种配色。",
+      "styleTags": [
+        "european"
+      ],
+      "category": "facade",
+      "variants": [
+        {
+          "name": "暖象牙石",
+          "color": "#e4d8bd"
+        },
+        {
+          "name": "巴黎灰",
+          "color": "#c9c6b8"
+        },
+        {
+          "name": "奶油砂岩",
+          "color": "#dfc6a1"
+        }
+      ]
     }
   ],
   "styles": [

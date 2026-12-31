@@ -286,5 +286,27 @@
       "chinese-classical",
       "xianxia"
     ]
+  },
+  {
+    "id": "euro-boiserie",
+    "type": "wall",
+    "name": "法式线框护墙",
+    "variants": [
+      {
+        "name": "象牙金",
+        "color": "#eee7d6"
+      },
+      {
+        "name": "灰绿香槟",
+        "color": "#bcc8bb"
+      },
+      {
+        "name": "雾蓝银",
+        "color": "#b8c8d0"
+      }
+    ],
+    "styleTags": [
+      "european"
+    ]
   }
 ]

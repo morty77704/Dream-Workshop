@@ -129,6 +129,99 @@ const DreamNativeArchitecture=(()=>{
   }
   b.finish('原生柱梁游廊 · 通透墙段')
  }
+ // French neoclassical set, real dimensions. The opening contract stays rectangular,
+ // with opaque spandrels closing the corners to create a true round-headed glazing.
+ function europeanWindow(T,g,w,curtains,depth){
+  const s=.86,top=2.5,d=Math.max(.07,depth),R=Math.min(w*.44,.77),spring=top-R,
+   ivory=0xe6dcc8,shadow=0xc4b49b,wood=0x4b4039,bronze=0xb19359
+  const b=batch(T,g),r=R-.075,innerSpring=spring
+  // Structural rectangular perimeter and rounded recess; both elevations decorated.
+  for(const sign of [-1,1]){
+   b.box(.115,top-s+.03,d+.025,sign*(w/2-.055),(s+top)/2,0,ivory)
+   b.box(.06,innerSpring-s,.09,sign*r,(s+innerSpring)/2,0,wood)
+  }
+  b.box(w+.24,.075,d+.17,0,s-.035,0,shadow);b.box(w+.31,.045,d+.23,0,s+.018,0,ivory)
+  b.box(2*r,.058,.09,0,s+.065,0,wood)
+  const arch=Array.from({length:25},(_,i)=>[r*Math.cos(i*Math.PI/24),spring+r*Math.sin(i*Math.PI/24)])
+  for(let i=0;i<arch.length-1;i++)bar(b,...arch[i],...arch[i+1],0,.066,.10,wood)
+  const outer=Array.from({length:19},(_,i)=>[R*Math.cos(i*Math.PI/18),spring+R*Math.sin(i*Math.PI/18)])
+  for(const z of [-d/2-.032,d/2+.032]){
+   for(let i=0;i<outer.length-1;i++)bar(b,...outer[i],...outer[i+1],z,.11,.075,ivory)
+   for(const k of [-1,1])b.box(.11,spring-s,.092,k*R,(s+spring)/2,z,ivory)
+   b.box(.12,.19,.102,0,top+.015,z,shadow)
+  }
+  b.box(.051,spring-s,.085,0,(s+spring)/2,0,wood)
+  b.box(2*r,.047,.086,0,spring,0,wood)
+  for(const k of [-1,1]){b.box(r-.025,.039,.078,k*r/2,s+.49,0,wood);bar(b,0,spring,k*r*.70,spring+r*.70,0,.038,.077,wood)}
+  b.finish('法式拱窗 · 石拱与木窗格')
+  const stone=new T.MeshStandardMaterial({color:ivory,roughness:.79,side:T.DoubleSide})
+  // Spandrels are solid extruded masonry rather than a transparent rectangular pane.
+  for(const sign of [-1,1]){
+   const sh=new T.Shape();sh.moveTo(0,top);sh.lineTo(sign*w/2,top);sh.lineTo(sign*w/2,spring);sh.lineTo(sign*R,spring)
+   for(let i=1;i<=24;i++){const a=i*Math.PI/48;sh.lineTo(sign*R*Math.cos(a),spring+R*Math.sin(a))}
+   sh.closePath();const geo=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:1});geo.translate(0,0,-d/2);mesh(T,g,geo,stone,'拱窗填角')
+  }
+  const glassShape=new T.Shape();glassShape.moveTo(-r,s+.08);glassShape.lineTo(r,s+.08);glassShape.lineTo(r,spring);glassShape.absarc(0,spring,r,0,Math.PI,false);glassShape.closePath()
+  mesh(T,g,new T.ShapeGeometry(glassShape,24),new T.MeshStandardMaterial({color:0xc7e0e0,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide}),'拱形玻璃')
+  if(curtains){const c=batch(T,g),z=d/2+.12;c.box(w+.25,.035,.035,0,top+.105,z,bronze)
+   for(const side of [-1,1])for(let n=0;n<5;n++)c.box(.085,1.55,.05+(.018*(n%2)),side*(w/2+.06-n*.065),1.62,z, n%2?0xd5c7aa:0xe8dfca)
+   c.finish('可选香槟色帘')}
+ }
+ function europeanDoor(T,g,w,open,depth){
+  const d=Math.max(.07,depth),h=2.2,half=w/2,ivory=0xe6dcc8,shade=0xb8a88d,wood=0x354b49,gold=0xb69455
+  const b=batch(T,g)
+  for(const k of [-1,1]){
+   b.box(.13,h+.10,d+.09,k*(half+.04),h/2,0,ivory)
+   b.box(.19,.15,d+.14,k*(half+.04),.075,0,shade)
+   b.box(.19,.095,d+.15,k*(half+.04),h-.015,0,ivory)
+   for(const z of [-d/2-.05,d/2+.05])b.box(.036,h-.23,.035,k*(half+.04),h/2,z,shade)
+  }
+  b.box(w+.29,.10,d+.16,0,h+.05,0,ivory)
+  b.box(w+.34,.035,d+.22,0,h+.118,0,shade)
+  for(const z of [-d/2-.09,d/2+.09]){
+   bar(b,-w/2-.16,h+.14,0,h+.36,z,.062,.065,ivory)
+   bar(b,0,h+.36,w/2+.16,h+.14,z,.062,.065,ivory)
+  }
+  b.finish('古典门套 · 山花檐口')
+  for(const k of [-1,1]){
+   const leaf=new T.Group();leaf.position.set(k*(half-.023),0,d/2-.018);leaf.rotation.y=open?k*Math.PI*.46:0;g.add(leaf)
+   const l=batch(T,leaf),ww=half-.043,x=-k*ww/2
+   l.box(ww,h-.059,.072,x,(h-.059)/2+.016,0,wood)
+   for(const z of [-.047,.047])for(const [cy,hh] of [[.46,.61],[1.49,1.03]]){
+    frame(l,x,cy,ww-.13,hh,.037,.029,shade,z);frame(l,x,cy,ww-.219,hh-.10,.018,.036,gold,z)
+   }
+   for(const z of [-.055,.055]){l.box(.04,.16,.035,-k*(ww-.083),1.04,z,gold);l.add(new T.SphereGeometry(.031,12,8),gold,-k*(ww-.083),1.04,z*1.4)}
+   l.finish('墨绿雕框门扇')
+  }
+ }
+ function europeanColonnade(T,g,length,height=2.85){
+  if(!(length>0&&height>=2.5))return
+  const b=batch(T,g),ivory=0xe3d8c3,shadow=0xbcae94,light=0xf5ecda,capH=Math.min(.44,height*.16)
+  const postW=Math.min(.36,length*.65),r=postW*.33,baseH=.22,shaftH=height-capH-.27-baseH
+  b.box(length,.18,.36,0,height-.09,0,ivory)
+  b.box(length,.042,.42,0,height-.20,0,light)
+  b.box(length,.05,.34,0,height-.244,0,shadow)
+  // Dentils under moulded entablature; repeated in real geometry.
+  const N=Math.max(1,Math.ceil(length/.18)),step=length/N
+  for(let i=0;i<N;i++)b.box(step*.53,.055,.39,-length/2+(i+.5)*step,height-.284,0,light)
+  const span=Math.max(0,length-postW),count=length<.70?0:Math.min(24,Math.max(1,Math.ceil(span/2.65)))
+  const positions=count===0?[0]:Array.from({length:count+1},(_,i)=>-span/2+span*i/count)
+  for(const x of positions){
+   b.box(postW,.087,.33,x,.0435,0,ivory);b.cyl(r*1.40,r*1.48,.045,x,.1095,0,shadow,18)
+   b.cyl(r*1.22,r*1.32,.085,x,.1745,0,light,20)
+   // Ionic tapered shaft with 16 shallow longitudinal flutes.
+   const rings=8,segments=64,P=[],I=[]
+   for(let j=0;j<=rings;j++){const t=j/rings,rr=r*(1-.17*t+.032*Math.sin(Math.PI*t));for(let i=0;i<=segments;i++){const a=i/segments*2*Math.PI,flute=rr*(.93+.07*Math.cos(16*a));P.push(x+flute*Math.cos(a),baseH+shaftH*t,flute*Math.sin(a))}}
+   for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){const q=j*(segments+1)+i;I.push(q,q+segments+1,q+1,q+1,q+segments+1,q+segments+2)}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setIndex(I);geo.computeVertexNormals();b.add(geo,ivory)
+   const y=height-capH-.27
+   b.cyl(r*1.23,r*.86,.055,x,y+.03,0,shadow,18);b.cyl(r*1.4,r*1.23,.07,x,y+.089,0,light,20)
+   for(const k of [-1,1])for(const z of [-r*.59,r*.59])b.add(new T.TorusGeometry(r*.40,r*.105,7,18),shadow,x+k*r*.93,y+.16,z)
+   b.box(postW,.095,.33,x,y+.25,0,ivory)
+   b.box(postW,.12,.34,x,height-.33,0,light)
+  }
+  b.finish('爱奥尼柱廊 · 凹槽柱、涡卷柱头与齿饰檐口')
+ }
  const colors={slate:[0x455b64,0x253c42],clay:[0xad593c,0x773728],moss:[0x40645a,0x213f39],coffee:[0x735444,0x4b352d],sand:[0xc5a37c,0x95714f]}
  function tileMap(T){
   if(texCache.has(T))return texCache.get(T)
@@ -226,7 +319,7 @@ const DreamNativeArchitecture=(()=>{
   g.userData.rise=peak-height
   return g
  }
- return {latticeWindow,latticeDoor,colonnade,roof,rectPart}
+ return {latticeWindow,latticeDoor,colonnade,europeanWindow,europeanDoor,europeanColonnade,roof,rectPart}
 })()
 if(typeof module!=='undefined')module.exports=DreamNativeArchitecture
 if(typeof globalThis!=='undefined')globalThis.DreamNativeArchitecture=DreamNativeArchitecture

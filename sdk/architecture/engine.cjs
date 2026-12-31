@@ -276,7 +276,7 @@ const DreamHouse = (() => {
       house.lot=DreamLot.validate(normalized,levels,lookup)
       warnings.push(...DreamLot.access(house.lot,levels,lookup))
     }
-    if(kind==="xianxia"||levels.some(l=>l.room.doors?.some(d=>d.kind==="lattice")||l.room.windows?.some(d=>d.kind==="lattice")||l.room.railings?.some(r=>["colonnade","jade-railing","red-lattice-railing"].includes(r[2]))||l.finishes?.walls?.some(r=>["chinese-panel","ink-plaster"].includes(r.style.id))||l.finishes?.floors?.some(r=>["bluestone","rosewood"].includes(r.style.id))||l.finishes?.facade?.base?.id==="courtyard-plaster"||l.finishes?.facade?.faces?.some(r=>r.style.id==="courtyard-plaster"))||house.lot?.objects.some(o=>["plum","rockery","courtyard-wall","spirit-crystal","formation"].includes(o.kind)))house.version=22
+    if(kind==="xianxia"||levels.some(l=>l.room.doors?.some(d=>["lattice","euro-panel"].includes(d.kind))||l.room.windows?.some(d=>["lattice","euro-arch"].includes(d.kind))||l.room.railings?.some(r=>["colonnade","jade-railing","red-lattice-railing","euro-colonnade","euro-balustrade"].includes(r[2]))||l.finishes?.walls?.some(r=>["chinese-panel","ink-plaster","euro-boiserie"].includes(r.style.id))||l.finishes?.floors?.some(r=>["bluestone","rosewood","euro-marble"].includes(r.style.id))||["courtyard-plaster","euro-limestone"].includes(l.finishes?.facade?.base?.id)||l.finishes?.facade?.faces?.some(r=>["courtyard-plaster","euro-limestone"].includes(r.style.id)))||house.lot?.objects.some(o=>["plum","rockery","courtyard-wall","spirit-crystal","formation"].includes(o.kind)))house.version=22
     return {house,warnings}
   }
   function parseLink(o,at) {

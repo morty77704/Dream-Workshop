@@ -2,7 +2,7 @@
 // No external textures or furniture IDs. All elements respect the segment endpoints.
 'use strict'
 const DreamNativeRailings=(()=>{
- const styles=['jade-railing','red-lattice-railing']
+ const styles=['jade-railing','red-lattice-railing','euro-balustrade']
  function batches(T,group,H,names){
   const records=new Map()
   function add(g,color,x,y,z,rz=0){
@@ -142,11 +142,29 @@ const DreamNativeRailings=(()=>{
   }else b.box(L,.06,.13,0,.302,0,red)
   b.finish()
  }
+ function european(T,group,L,H){
+  const stone=0xe9dfcd,shade=0xbba991,light=0xf1e9da,b=batches(T,group,H,{jade:false,name:'意式瓶形石栏 · 连续压顶与车旋柱'})
+  const pier=Math.min(.235,L*.8),n=L<.30?0:Math.min(48,Math.max(1,Math.ceil((L-pier)/1.9)))
+  const xs=n===0?[0]:Array.from({length:n+1},(_,i)=>-L/2+pier/2+(L-pier)*i/n)
+  b.box(L,.10,.29,0,.05,0,shade);b.box(L,.045,.31,0,.1225,0,light)
+  b.box(L,.07,.20,0,.18,0,stone);b.box(L,.075,.25,0,.9225,0,stone);b.box(L,.042,.31,0,1.0,0,light);b.box(L,.029,.28,0,1.035,0,shade)
+  for(const x of xs){b.box(pier,.15,.32,x,.15,0,stone);b.box(pier*.76,.66,.225,x,.52,0,stone);b.box(pier,.09,.31,x,.87,0,shade);b.box(pier,.055,.32,x,1.022,0,light)}
+  for(let i=0;i<n;i++){
+   const a=xs[i]+pier*.45,z=xs[i+1]-pier*.45,span=z-a;if(span<.04)continue
+   const count=Math.max(1,Math.ceil(span/.28)),step=span/count,r=Math.min(.086,step*.35)
+   for(let j=0;j<count;j++){const x=a+(j+.5)*step
+    b.lathe([[r,.215],[r,.255],[r*.63,.28],[r*.42,.33],[r*.64,.39],[r*.99,.47],[r,.53],[r*.70,.60],[r*.36,.70],[r*.41,.78],[r*.8,.835],[r*.91,.875],[r*.91,.89]],x,0,0,stone)
+    b.box(r*1.97,.032,.19,x,.231,0,shade)
+   }
+  }
+  b.finish()
+ }
  function build(T,group,length,style,height){
   if(!styles.includes(style))return false
   if(!Number.isFinite(length)||length<=0)return true
   const H=(Number.isFinite(height)&&height>0?height:1.05)/1.05
   if(style==='jade-railing')stone(T,group,length,H)
+  else if(style==='euro-balustrade')european(T,group,length,H)
   else wood(T,group,length,H)
   return true
  }

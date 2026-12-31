@@ -47,6 +47,7 @@ with TemporaryDirectory() as tmp:
         "space.cjs",
         "courtyard.py",
         "native_courtyard.py",
+        "european_courtyard.py",
         "example.py",
         "test_kit.py",
         "test_preview.py",
@@ -90,6 +91,8 @@ with TemporaryDirectory() as tmp:
     assert "rotate(-30" in svg and "rotate(15" in svg
     subprocess.run([sys.executable, "-B", "-X", "utf8", "native_courtyard.py", "examples/native-courtyard.json"],cwd=root,check=True)
     subprocess.run(["node", "inspect.cjs", "examples/native-courtyard.json"],cwd=root,check=True)
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "european_courtyard.py", "examples/european-courtyard.json"],cwd=root,check=True)
+    subprocess.run(["node", "inspect.cjs", "examples/european-courtyard.json"],cwd=root,check=True)
     shutil.copyfile(sdk / "COMPONENTS.md", root / "COMPONENTS.md")
     shutil.copytree(root, out)
 with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
